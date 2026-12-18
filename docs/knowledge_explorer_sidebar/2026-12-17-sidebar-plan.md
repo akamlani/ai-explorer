@@ -30,17 +30,17 @@
 
 - [ ] **Step 1: README first.** Add a "Knowledge Explorer" usage line (`make serve`, added in Task 3) and `apps/explorer/` to File Structure.
 - [ ] **Step 2: Scope tooling.** Add `apps/**/*.ts` to `tsconfig.json` `include` and to `biome.json` `files.includes`.
-- [ ] **Step 3: Write the failing tests** in `apps/explorer/tests/core/nav.test.ts`:
+- [ ] **Step 3: Implement.**
+  - `types.ts`: the models from the design.
+  - `nav.ts`: `NAV_ITEMS` with the 11 entries from the design table. `findActive` matches a route exactly or as a path prefix followed by `/`, preferring the longest match.
+  - `icons.ts`: `iconSvg(name)` looks up `lucide-static` by name and throws on unknown names. Install `lucide-static` with `npm install` (never `make install`).
+- [ ] **Step 4: Write the tests** in `apps/explorer/tests/core/nav.test.ts`, and extend the `package.json` `test` script so it also runs `apps/*/tests/**/*.test.ts`:
   - Every `NAV_ITEMS` entry has a unique `id`, a unique `route`, a non-empty `label` and `description`, and an `icon` that `iconSvg` resolves to an `<svg` string.
   - Each group has at most 7 items, and the only `footer` item is Settings.
   - `findActive(NAV_ITEMS, "/explorer/a/b")` returns Explorer; `findActive(NAV_ITEMS, "/")` returns Home; `findActive(NAV_ITEMS, "/nope")` returns `undefined`.
   - `groupNav` preserves `NAV_ITEMS` order within each group.
-- [ ] **Step 4: Run and see them fail.** `npm test` fails because the modules do not exist yet.
-- [ ] **Step 5: Implement.**
-  - `types.ts`: the models from the design.
-  - `nav.ts`: `NAV_ITEMS` with the 11 entries from the design table. `findActive` matches a route exactly or as a path prefix followed by `/`, preferring the longest match.
-  - `icons.ts`: `iconSvg(name)` looks up `lucide-static` by name and throws on unknown names.
-- [ ] **Step 6: Run `make test`; expect 4 passing groups. Run `make lint`.** Fix any Biome findings.
+- [ ] **Step 5: Run the tests.** `npm test` runs the new file and the 4 groups pass. To confirm the tests can fail, temporarily break one expectation (for example, an Explorer route typo) and check that `npm test` fails, then revert it.
+- [ ] **Step 6: Run `make test` and `make lint`.** Fix any Biome findings.
 - [ ] **Step 7: Commit** `README.md`, `tsconfig.json`, `biome.json`, `apps/explorer/src/core/*`, `apps/explorer/tests/core/nav.test.ts`, `package.json`, `package-lock.json`. Message: `Add sidebar nav model and icons`.
 
 ## Task 2: Sidebar and page rendering

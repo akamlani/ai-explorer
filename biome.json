@@ -1,5 +1,7 @@
 {
     "vcs": { "enabled": true, "clientKind": "git", "useIgnoreFile": true },
-    "files": { "includes": ["examples/**/*.ts", "tests/**/*.ts"] },
+    "files": {
+        "includes": ["examples/**/*.ts", "tests/**/*.ts", "apps/**/*.ts"]
+    },
     "formatter": { "indentStyle": "space", "indentWidth": 4 }
 }
