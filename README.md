@@ -2,12 +2,13 @@
 
 Minimal TypeScript template using native ESM (`"type": "module"`, `NodeNext`) with TypeScript and `tsx` installed locally. Do not install TypeScript globally.
 
-**Requirements:** Node.js, npm, make
+**Requirements:** Node.js, npm, make. Developer tools: jq, GitHub CLI (`gh`), Claude Code CLI; see `make install_tools`.
 
 ## Setup
 
 ```sh
 make help       # list Makefile targets
+make install_tools   # install jq and gh if missing via brew/apt/dnf/etc. (override: PKG_INSTALL="..."); checks claude and gh auth; prints Claude GitHub App steps
 make install    # npm init, install typescript + tsx (dev), set ESM, add build/dev/typecheck/watch scripts
 ```
 
@@ -62,7 +63,7 @@ tsconfig.json                # compiler config; rootDir "." and output under dis
 package.json                 # ESM mode, dev dependencies, npm scripts
 package-lock.json            # locked dependency versions
 examples/                    # TypeScript sources compiled by make build
-tests/                       # *.test.ts files run by make test
+tests/                       # *.test.ts files run by make test; also compiled to dist/tests by make build
 biome.json                   # Biome lint/format config; follows .gitignore, covers examples/ and tests/
 config/runtime/runtime.env   # dotfiles settings read by the Makefile
 .env.template                # local environment variables; copy to an untracked file, never commit secrets

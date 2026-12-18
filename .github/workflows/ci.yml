@@ -8,8 +8,11 @@ permissions:
   contents: read
 
 concurrency:
-  group: ci-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  # Runs on main each get a unique group (by run ID) so no merged commit's run
+  # is cancelled, either in progress or while pending behind another run.
+  # Other refs share one group per ref and cancel superseded runs.
+  group: ci-${{ github.workflow }}-${{ github.ref == 'refs/heads/main' && github.run_id || github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
   ci:

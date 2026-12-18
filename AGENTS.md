@@ -31,6 +31,7 @@ Commands and setup are described in [Setup](README.md#setup) and [Usage](README.
 - Do not assume `npm start` exists.
 - Do not hardcode a TypeScript entrypoint in package scripts or Makefile targets unless the user asks for a project-specific entrypoint. Use `make run FILE=...` for direct execution.
 - Prefer the Makefile targets over raw npm or tool commands. Run `make help` to list them.
+- Use `make install_tools` for developer tools (jq, `gh`); see [Setup](README.md#setup). Never call it from CI. `/install-github-app` is interactive and run by the repo owner inside Claude Code.
 
 ## Dotfiles
 
@@ -47,8 +48,6 @@ Workflows and secrets are described in [CI and Review](README.md#ci-and-review).
 - Run `make ci` before finishing a change.
 - Workflows call Makefile targets, not raw `npm` or `tsc` commands. Never run `make install` in CI; use `make ci-install`.
 - Keep workflow permissions least-privilege: CI stays read-only; only the Claude workflows may write.
-- Never commit secrets or hardcode keys in workflows; use repository secrets.
-- AI review is advisory; do not make it a required check.
 
 ## Cleanup
 
