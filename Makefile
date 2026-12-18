@@ -20,7 +20,7 @@ endif
 
 
 #################### Makefile Context
-.PHONY: help install info build run typecheck watch clean test ci-install ci
+.PHONY: help install info build run typecheck watch clean test lint format ci-install ci
 
 NPM := npm
 NPX := npx --no-install
@@ -35,14 +35,16 @@ help:
 	@printf "  %-31s %s\n" "make typecheck" "Type-check TypeScript without emitting files"
 	@printf "  %-31s %s\n" "make watch" "Run TypeScript in watch mode"
 	@printf "  %-31s %s\n" "make test" "Run tests with the Node test runner via tsx"
+	@printf "  %-31s %s\n" "make lint" "Lint and format-check TypeScript with Biome"
+	@printf "  %-31s %s\n" "make format" "Apply Biome lint fixes and formatting"
 	@printf "  %-31s %s\n" "make ci-install" "Clean install from package-lock.json (npm ci)"
-	@printf "  %-31s %s\n" "make ci" "Run the CI checks: ci-install, typecheck, test, build"
+	@printf "  %-31s %s\n" "make ci" "Run the CI checks: ci-install, typecheck, lint, test, build"
 	@printf "  %-31s %s\n" "make link_dotfiles" "Symlink .vscode entries from the dotfiles clone"
 	@printf "  %-31s %s\n" "make clean" "Remove generated files and folders"
 
 install:
 	$(NPM) init -y
-	$(NPM) install --save-dev typescript tsx @types/node
+	$(NPM) install --save-dev typescript tsx @types/node @biomejs/biome
 	$(NPM) pkg set type="module"
 	$(NPM) pkg set scripts.build="tsc"
 	$(NPM) pkg set scripts.dev="tsx"
@@ -99,13 +101,19 @@ ci-install:
 	$(NPM) ci
 
 # Same checks CI runs; prerequisite order matters
-ci: ci-install typecheck test build
+ci: ci-install typecheck lint test build
 
 watch:
 	$(NPM) run watch
 
 test:
 	$(NPM) test
+
+lint:
+	$(NPX) biome check --error-on-warnings .
+
+format:
+	$(NPX) biome check --write .
 
 clean:
 	rm -rf dist

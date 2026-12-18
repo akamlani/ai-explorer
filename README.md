@@ -20,9 +20,11 @@ make run FILE=examples/sample/index.ts   # npm run dev -- <file>: run TypeScript
 node dist/examples/sample/index.js       # run compiled output (no `start` script is defined)
 make typecheck                           # npm run typecheck: type-check without emitting
 make watch                               # npm run watch: recompile on change
+make lint                                # biome check: lint + format check (examples/, tests/)
+make format                              # biome check --write: apply fixes
 make test                                # npm test: node --test (via tsx) on tests/**/*.test.ts
 make ci-install                          # npm ci: clean install from package-lock.json (never edits package.json)
-make ci                                  # ci-install, typecheck, test, build: the same checks CI runs
+make ci                                  # ci-install, typecheck, lint, test, build: the same checks CI runs
 make clean                               # remove dist, outputs/, *.out, .DS_Store (excludes .git)
 ```
 
@@ -48,6 +50,7 @@ package.json                 # ESM mode, dev dependencies, npm scripts
 package-lock.json            # locked dependency versions
 examples/                    # TypeScript sources compiled by make build
 tests/                       # *.test.ts files run by make test
+biome.json                   # Biome lint/format config; follows .gitignore, covers examples/ and tests/
 config/runtime/runtime.env   # dotfiles settings read by the Makefile
 .env.template                # local environment variables; copy to an untracked file, never commit secrets
 docs/                        # project documentation (.gitkeep while empty)
