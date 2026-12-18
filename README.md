@@ -59,6 +59,8 @@ docs/                        # project documentation (.gitkeep while empty)
   styles/style_frontend.md   # frontend stack: Shadcn, NextJS, Tailwind CSS
 .nvmrc                       # Node version used by CI (26)
 .github/workflows/ci.yml     # CI: runs make ci on every push and pull request
+.github/pull_request_template.md   # PR summary, test plan, checklist
+.github/ISSUE_TEMPLATE/      # bug report and feature request templates
 .vscode/                     # symlinks created by make link_dotfiles
 README.md                    # overview and usage
 AGENTS.md                    # rules for coding agents
