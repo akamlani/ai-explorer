@@ -39,6 +39,7 @@ help:
 	@printf "  %-31s %s\n" "make format" "Apply Biome lint fixes and formatting"
 	@printf "  %-31s %s\n" "make ci-install" "Clean install from package-lock.json (npm ci)"
 	@printf "  %-31s %s\n" "make ci" "Run the CI checks: ci-install, typecheck, lint, test, build"
+	@printf "  %-31s %s\n" "make install_tools" "Install jq and GitHub CLI (Homebrew); Claude GitHub App steps"
 	@printf "  %-31s %s\n" "make link_dotfiles" "Symlink .vscode entries from the dotfiles clone"
 	@printf "  %-31s %s\n" "make clean" "Remove generated files and folders"
 
@@ -61,7 +62,7 @@ build:
 	$(NPM) run build
 
 #################### Project Setup
-.PHONY: install_setup link_dotfiles
+.PHONY: install_setup install_tools link_dotfiles
 
 install_setup:
 	@echo "Installing Setup for $(PACKAGE_NAME)..."
@@ -70,6 +71,19 @@ install_setup:
 	mkdir -p .agents .claude
 	touch .env.template
 	touch docs/.gitkeep
+
+# Developer tools (macOS/Homebrew): jq, GitHub CLI, then Claude GitHub App guidance.
+# Idempotent: tools already on PATH are skipped. Not used in CI.
+BREW ?= brew
+install_tools:
+	@command -v $(BREW) >/dev/null 2>&1 || { echo "Homebrew is required: https://brew.sh"; exit 1; }
+	@for tool in jq gh; do \
+		if command -v $$tool >/dev/null 2>&1; then echo "$$tool: already installed"; \
+		else $(BREW) install $$tool; fi; \
+	done
+	@command -v claude >/dev/null 2>&1 || { echo "Claude Code CLI not found; install it from https://claude.com/claude-code"; exit 1; }
+	@gh auth status >/dev/null 2>&1 && echo "gh: authenticated" || echo "gh: not authenticated; run: gh auth login"
+	@echo "Claude GitHub App: run /install-github-app inside Claude Code (interactive; installs the app and sets CLAUDE_CODE_OAUTH_TOKEN)"
 
 # links dotfiles contents individually so any existing entries are preserved
 link_dotfiles:
