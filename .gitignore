@@ -7,6 +7,12 @@ yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
 
+# for dotfiles
+# .vscode
+# .vscode/
+# .github
+# .github/
+
 # Repositories, Logs, temporary files
 _build/
 outputs/
@@ -16,5 +22,3 @@ logs/
 /data/
 *.out
 .DS_Store
-
-
