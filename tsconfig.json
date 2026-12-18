@@ -10,8 +10,9 @@
     "strict": true,
     "esModuleInterop": true,
     "forceConsistentCasingInFileNames": true,
-    "skipLibCheck": true
+    "skipLibCheck": true,
+    "types": ["node"]
   },
-  "include": ["examples/**/*.ts"],
+  "include": ["examples/**/*.ts", "tests/**/*.ts"],
   "exclude": ["node_modules", "dist"]
 }

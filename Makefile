@@ -20,7 +20,7 @@ endif
 
 
 #################### Makefile Context
-.PHONY: help install info build run typecheck watch clean ci-install ci
+.PHONY: help install info build run typecheck watch clean test ci-install ci
 
 NPM := npm
 NPX := npx --no-install
@@ -34,19 +34,21 @@ help:
 	@printf "  %-31s %s\n" "make run FILE=path/to/file.ts" "Execute any TypeScript file directly using npm run dev"
 	@printf "  %-31s %s\n" "make typecheck" "Type-check TypeScript without emitting files"
 	@printf "  %-31s %s\n" "make watch" "Run TypeScript in watch mode"
+	@printf "  %-31s %s\n" "make test" "Run tests with the Node test runner via tsx"
 	@printf "  %-31s %s\n" "make ci-install" "Clean install from package-lock.json (npm ci)"
-	@printf "  %-31s %s\n" "make ci" "Run the CI checks: ci-install, typecheck, build"
+	@printf "  %-31s %s\n" "make ci" "Run the CI checks: ci-install, typecheck, test, build"
 	@printf "  %-31s %s\n" "make link_dotfiles" "Symlink .vscode entries from the dotfiles clone"
 	@printf "  %-31s %s\n" "make clean" "Remove generated files and folders"
 
 install:
 	$(NPM) init -y
-	$(NPM) install --save-dev typescript tsx
+	$(NPM) install --save-dev typescript tsx @types/node
 	$(NPM) pkg set type="module"
 	$(NPM) pkg set scripts.build="tsc"
 	$(NPM) pkg set scripts.dev="tsx"
 	$(NPM) pkg set scripts.typecheck="tsc --noEmit"
 	$(NPM) pkg set scripts.watch="tsc --watch"
+	$(NPM) pkg set scripts.test='node --import tsx --test "tests/**/*.test.ts"'
 
 info:
 	node --version
@@ -97,10 +99,13 @@ ci-install:
 	$(NPM) ci
 
 # Same checks CI runs; prerequisite order matters
-ci: ci-install typecheck build
+ci: ci-install typecheck test build
 
 watch:
 	$(NPM) run watch
+
+test:
+	$(NPM) test
 
 clean:
 	rm -rf dist
