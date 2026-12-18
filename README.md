@@ -46,7 +46,7 @@ make link_dotfiles   # symlink each entry of $(DOTFILES_DIR)/.vscode into <repo 
 ```text
 ci.yml           # every push and PR: make ci (read-only permissions)
 claude.yml       # @claude mentions in issues, issue comments, PR comments, reviews
-claude-review.yml # automatic review on PR open/update/ready (skips drafts); comments only, never pushes
+claude-review.yml # automatic review via the official code-review plugin on PR open/update/ready (skips drafts); comments only
 ```
 
 - Claude workflows need the repository secret `CLAUDE_CODE_OAUTH_TOKEN` (uses your Claude subscription; create it with `claude setup-token`) and the Claude GitHub App installed on the repo (`/install-github-app` in Claude Code). No `ANTHROPIC_API_KEY` is used.
