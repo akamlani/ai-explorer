@@ -103,7 +103,7 @@ The `link_dotfiles` target is also added to `.PHONY` and `make help` (existing g
 
 - Triggers: `issue_comment` (created), `pull_request_review_comment` (created), `pull_request_review` (submitted), `issues` (opened, assigned).
 - Job runs only when the body/title contains `@claude` (job-level `if:` so unrelated events cost nothing).
-- Uses `anthropics/claude-code-action@v1` with `anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}` (the OAuth token secret `CLAUDE_CODE_OAUTH_TOKEN` is the documented alternative).
+- Uses `anthropics/claude-code-action@v1` with `claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}`.
 - Permissions: `contents: write`, `pull-requests: write`, `issues: write`, `id-token: write`, `actions: read`. Claude may push commits to a `claude/` branch when asked (action default).
 - Fork PRs are skipped (action default `allow_fork_prs: false`); only users with write access can trigger it (action default).
 
@@ -132,13 +132,13 @@ The `link_dotfiles` target is also added to `.PHONY` and `make help` (existing g
 
 ## Setup the repo owner must do (outside the repo)
 
-1. Add repository secret `ANTHROPIC_API_KEY` (or `CLAUDE_CODE_OAUTH_TOKEN`).
+1. Add repository secret `CLAUDE_CODE_OAUTH_TOKEN` (generate with `claude setup-token`); `ANTHROPIC_API_KEY` is not used.
 2. Install the Claude GitHub App on the repository (the `/install-github-app` command in Claude Code does this).
 3. Install the Greptile GitHub App for the repository.
 
 ## Calls made during design review
 
-- **Both Claude auth inputs are wired.** Workflows pass `anthropic_api_key` and `claude_code_oauth_token`; the owner sets whichever secret they have.
+- **Claude auth uses the subscription OAuth token only.** Workflows pass `claude_code_oauth_token`; `anthropic_api_key` is not used (owner's decision).
 - **Biome respects `.gitignore`.** `biome.json` sets `vcs.enabled` and `vcs.useIgnoreFile`, so `_build/` (the dotfiles clone), `dist/`, and `node_modules/` are never linted.
 - **Duplicate CI runs on PR branches are accepted.** "Every push or PR" means a push to a PR branch runs CI twice (push and pull_request). Concurrency groups keep this cheap; narrowing `push` to `main` is a one-line change if it becomes noise.
 

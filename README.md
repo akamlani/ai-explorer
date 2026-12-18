@@ -49,7 +49,7 @@ claude.yml       # @claude mentions in issues, issue comments, PR comments, revi
 claude-review.yml # automatic review on PR open/update/ready (skips drafts); comments only, never pushes
 ```
 
-- Claude workflows need a repository secret, `ANTHROPIC_API_KEY` or `CLAUDE_CODE_OAUTH_TOKEN`, and the Claude GitHub App installed on the repo (`/install-github-app` in Claude Code).
+- Claude workflows need the repository secret `CLAUDE_CODE_OAUTH_TOKEN` (uses your Claude subscription; create it with `claude setup-token`) and the Claude GitHub App installed on the repo (`/install-github-app` in Claude Code). No `ANTHROPIC_API_KEY` is used.
 - Only users with write access can trigger Claude; PRs from forks are skipped.
 - Greptile is a GitHub App, not a workflow: install it on the repo; settings live in `.greptile/` (`config.json`, `rules.md`).
 - AI review is advisory. Do not make it a required check.

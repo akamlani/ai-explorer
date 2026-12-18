@@ -19,7 +19,7 @@
 - Node version comes from `.nvmrc` (`26`). Actions pinned to major versions (`@v4`, `@v1`).
 - Update `README.md` first for new top-level files; `AGENTS.md` holds rules only and links to README sections.
 - Respect `.gitignore`. Never commit secrets or the `.vscode/` symlinks.
-- Secrets: `ANTHROPIC_API_KEY` or `CLAUDE_CODE_OAUTH_TOKEN` (both wired, owner sets one).
+- Secrets: `CLAUDE_CODE_OAUTH_TOKEN` only (subscription auth; no `ANTHROPIC_API_KEY`).
 
 ## Review Focus
 
@@ -102,10 +102,10 @@
 - Modify: `README.md`
 
 **Interfaces:**
-- Consumes: repo secret `ANTHROPIC_API_KEY` or `CLAUDE_CODE_OAUTH_TOKEN`; Claude GitHub App installed.
+- Consumes: repo secret `CLAUDE_CODE_OAUTH_TOKEN`; Claude GitHub App installed.
 
 - [ ] **Step 1: Update `README.md` first:** add a "CI and Review" section naming the workflows, required secret, and app installs; add the file to File Structure.
-- [ ] **Step 2: Create `claude.yml`:** triggers `issue_comment` (created), `pull_request_review_comment` (created), `pull_request_review` (submitted), `issues` (opened, assigned). Job-level `if:` requires `contains(..., '@claude')` on the comment, review, or issue body/title. Permissions: `contents: write`, `pull-requests: write`, `issues: write`, `id-token: write`, `actions: read`. Step: `actions/checkout@v4` (`fetch-depth: 1`), then `anthropics/claude-code-action@v1` with both `anthropic_api_key` and `claude_code_oauth_token` inputs from secrets. Do not set `allow_fork_prs`.
+- [ ] **Step 2: Create `claude.yml`:** triggers `issue_comment` (created), `pull_request_review_comment` (created), `pull_request_review` (submitted), `issues` (opened, assigned). Job-level `if:` requires `contains(..., '@claude')` on the comment, review, or issue body/title. Permissions: `contents: write`, `pull-requests: write`, `issues: write`, `id-token: write`, `actions: read`. Step: `actions/checkout@v4` (`fetch-depth: 1`), then `anthropics/claude-code-action@v1` with the `claude_code_oauth_token` input from `secrets.CLAUDE_CODE_OAUTH_TOKEN`. Do not set `allow_fork_prs`.
 - [ ] **Step 3: Verify.** Add the secret, install the app, comment `@claude summarize this repo` on a test issue; expected: a Claude reply within a few minutes. A comment without `@claude` must start no job.
 - [ ] **Step 4: Commit** `claude.yml`, `README.md`; message `Add Claude mention workflow`.
 
