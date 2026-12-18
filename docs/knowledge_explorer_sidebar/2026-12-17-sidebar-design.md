@@ -1,0 +1,107 @@
+# Knowledge Explorer Sidebar — Design
+
+Date: 2026-12-17
+Status: Approved (plan mode, 2026-12-17)
+
+## Intent
+
+A UI for exploring knowledge repositories: local folders with nested subdirectories, or remote sources. This phase covers only the **sidebar**. Each sidebar icon opens its own page; the pages are placeholders for now.
+
+## Goals
+
+- One sidebar entry per page, each with an icon and a text label.
+- Each icon opens a real route (full page load), so a page can be linked, bookmarked and reloaded.
+- A single source of truth for sidebar entries (`NAV_ITEMS`).
+- Works in plain TypeScript now, with no framework, and is portable to Next.js + Shadcn later.
+
+## Non-goals
+
+- Page content (Repositories, Explorer, Search, and so on). Each gets its own plan.
+- Remote source types. The user has not chosen them yet; `KnowledgeRepository.source` stays generic.
+- Next.js, Tailwind, and the modular `packages/` split. Those are Phases 2 and 3.
+
+## Anti-goals
+
+- Sidebar entries defined in more than one place.
+- Icons without a text label, or with no tooltip and `aria-label` when collapsed.
+- A sidebar that needs JavaScript to navigate. Links must work without it.
+
+## Sidebar: pages and icons
+
+Eleven destinations, more than the 3–7 a flat navigation rail handles well (Material 3 navigation rail; NN/g on menu length). So they are grouped under section labels, with Settings pinned to the footer. This follows the VS Code Activity Bar convention: primary views on top, settings at the bottom.
+
+| Group | Page | Route | Lucide icon | Purpose |
+|---|---|---|---|---|
+| Explore | Home | `/` | `House` | Overview: recent items, repository health, quick links |
+| Explore | Repositories | `/repositories` | `Library` | Add and manage sources: local folders and remote sources |
+| Explore | Explorer | `/explorer` | `FolderTree` | Browse a repository's directory tree and preview files |
+| Explore | Search | `/search` | `Search` | Full-text search (later semantic) across repositories |
+| Explore | Graph | `/graph` | `Network` | Links and relationships between documents and folders |
+| Organize | Collections | `/collections` | `Bookmark` | Tags, bookmarks, and saved sets across repositories |
+| Organize | Activity | `/activity` | `History` | Recent changes and sync events |
+| Organize | Metadata & Versioning | `/metadata` | `GitCommitVertical` | Front-matter, metadata, and version history per document |
+| Analyze | Drift Monitoring | `/drift` | `Radar` | Detect change drift between snapshots or sources over time |
+| Analyze | Gap Analysis | `/gaps` | `ScanSearch` | Find missing, stale, or uncovered topics and documents |
+| Footer | Settings | `/settings` | `Settings` | Preferences, source credentials, appearance |
+
+Icons come from Lucide, which is Shadcn's default set, so the Next.js phase reuses the same names. All 13 icons used here (including the source badges below) were checked against `lucide-static`.
+
+**Sidebar header:** a repository switcher for the active repository, with a source badge: `FolderOpen` for local, `Cloud` for remote.
+
+## Best practices applied
+
+- **Labels with icons.** Every icon has a text label. When collapsed, the label becomes a tooltip (`title`) and an `aria-label` (NN/g on icon-only navigation).
+- **Landmarks and state.** The sidebar is `<nav aria-label="Primary">`. The active link gets `aria-current="page"` and a visible indicator (WAI-ARIA navigation pattern).
+- **Keyboard.** Every item is a link reachable with Tab and shows a focus ring.
+- **Collapse.** The sidebar collapses to an icon rail. State persists in `localStorage`. `Cmd/Ctrl+B` toggles it (the Shadcn Sidebar shortcut, so Phase 3 behaves the same). On narrow screens it becomes an off-canvas drawer.
+- **One meaning per icon.** Each icon is used once. Section labels are hidden when collapsed and replaced by separators.
+
+## Approach
+
+**Chosen:** plain TypeScript, server-rendered HTML from a small `node:http` server. Pure functions for the nav model, so they are easy to test. Each icon is an ordinary link, so it launches a separate page.
+
+**Rejected for now:**
+- **Next.js + Shadcn now.** This repo is a plain TypeScript template with no framework. Next.js needs its own tsconfig and build layout, and the user asked to start without it.
+- **A client-side single-page app.** Routes would live in JavaScript state, not in URLs, which breaks the "each icon launches a page" requirement.
+
+## Design
+
+### Files
+
+```text
+apps/explorer/src/core/types.ts     NavGroupId, NavItem, KnowledgeRepository, RepositorySource
+apps/explorer/src/core/nav.ts       NAV_ITEMS (single source of truth), groupNav, findActive
+apps/explorer/src/core/icons.ts     iconSvg(name) -> SVG string, from lucide-static
+apps/explorer/src/web/sidebar.ts    renderSidebar(...) -> HTML string
+apps/explorer/src/web/page.ts       renderPage(item, body) -> full HTML document
+apps/explorer/src/web/client.ts     collapse toggle, localStorage, Cmd/Ctrl+B
+apps/explorer/src/web/server.ts     node:http server: one route per NAV_ITEMS entry, else 404
+apps/explorer/src/web/styles.css    plain CSS with utility-style variables
+apps/explorer/tests/core/nav.test.ts
+apps/explorer/tests/web/sidebar.test.ts
+```
+
+### Models
+
+- `NavGroupId = "explore" | "organize" | "analyze" | "footer"`
+- `NavItem { id, label, route, icon, group, description }`
+- `RepositorySource = { kind: "local"; path: string } | { kind: "remote"; provider: string; url: string }`. The provider is an open string until the remote-type decision.
+- `KnowledgeRepository { id, name, source }`
+
+### Repo changes
+
+- `README.md` is updated first: File Structure (adds `apps/`) and a "Knowledge Explorer" usage line.
+- `tsconfig.json` `include` adds `apps/**/*.ts`. `biome.json` `files.includes` adds `apps/**/*.ts`. `rootDir` stays `.`.
+- `lucide-static` is a runtime dependency, installed with `npm install`, never `make install`.
+- A `make serve` target wraps `make run FILE=apps/explorer/src/web/server.ts`.
+- `AGENTS.md` gets one rule: sidebar entries are defined only in `NAV_ITEMS`.
+
+## Later phases
+
+- **Phase 2:** split into `packages/core` (types, `NAV_ITEMS`, grouping, active matching) and renderers: `apps/explorer` (the Phase 1 app, importing core) and a Next.js sibling such as `apps/explorer-next`. Npm workspaces arrive with the second package. `core` has no DOM or framework dependency.
+- **Phase 3:** Next.js App Router with Shadcn `Sidebar` (`SidebarProvider`, `Sidebar collapsible="icon"`, `SidebarMenuButton` with `tooltip` and `isActive`, `SidebarTrigger`, `SidebarRail`), reading the same `NAV_ITEMS` with `lucide-react`.
+
+## Left to the builder
+
+- Exact CSS values, as long as focus rings and the active indicator are visible.
+- Placeholder page copy, as long as each page states its purpose from the table above.

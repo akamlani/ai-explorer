@@ -13,6 +13,6 @@
     "skipLibCheck": true,
     "types": ["node"]
   },
-  "include": ["examples/**/*.ts", "tests/**/*.ts"],
+  "include": ["examples/**/*.ts", "tests/**/*.ts", "apps/**/*.ts"],
   "exclude": ["node_modules", "dist"]
 }
