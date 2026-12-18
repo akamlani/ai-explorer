@@ -1,0 +1,80 @@
+# Sidebar entries: the single source of truth for pages and icons.
+# Loaded by src/core/nav.ts (NavConfig) into NavItem[]. Order here is sidebar order.
+# group: explore | organize | analyze | footer. icon: a Lucide icon name.
+nav:
+  - id:          home
+    label:       Home
+    route:       /
+    icon:        House
+    group:       explore
+    description: "Overview: recent items, repository health, quick links"
+
+  - id:          repositories
+    label:       Repositories
+    route:       /repositories
+    icon:        Library
+    group:       explore
+    description: "Add and manage sources: local folders and remote sources"
+
+  - id:          explorer
+    label:       Explorer
+    route:       /explorer
+    icon:        FolderTree
+    group:       explore
+    description: "Browse a repository's directory tree and preview files"
+
+  - id:          search
+    label:       Search
+    route:       /search
+    icon:        Search
+    group:       explore
+    description: "Full-text search (later semantic) across repositories"
+
+  - id:          graph
+    label:       Graph
+    route:       /graph
+    icon:        Network
+    group:       explore
+    description: "Links and relationships between documents and folders"
+
+  - id:          collections
+    label:       Collections
+    route:       /collections
+    icon:        Bookmark
+    group:       organize
+    description: "Tags, bookmarks, and saved sets across repositories"
+
+  - id:          activity
+    label:       Activity
+    route:       /activity
+    icon:        History
+    group:       organize
+    description: "Recent changes and sync events"
+
+  - id:          metadata
+    label:       "Metadata & Versioning"
+    route:       /metadata
+    icon:        GitCommitVertical
+    group:       organize
+    description: "Front-matter, metadata, and version history per document"
+
+  - id:          drift
+    label:       Drift Monitoring
+    route:       /drift
+    icon:        Radar
+    group:       analyze
+    description: "Detect change drift between snapshots or sources over time"
+
+  - id:          gaps
+    label:       Gap Analysis
+    route:       /gaps
+    icon:        ScanSearch
+    group:       analyze
+    description: "Find missing, stale, or uncovered topics and documents"
+
+  - id:          settings
+    label:       Settings
+    route:       /settings
+    icon:        Settings
+    group:       footer
+    description: "Preferences, source credentials, appearance"

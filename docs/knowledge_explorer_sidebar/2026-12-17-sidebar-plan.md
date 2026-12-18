@@ -4,15 +4,15 @@
 
 **Goal:** Add a sidebar with one icon-and-label entry per page; each entry opens its own route, served by a plain TypeScript server.
 
-**Architecture:** A pure `core` module defines `NAV_ITEMS` and the nav helpers. A `web` layer renders the sidebar and page shell as HTML strings. A `node:http` server maps each route to a page. No framework.
+**Architecture:** A pure `core` module loads the nav items from YAML (`NavConfig`) and provides the nav helpers (`Nav`). A `web` layer renders the sidebar and page shell as HTML strings. A `node:http` server maps each route to a page. No framework.
 
-**Tech Stack:** TypeScript (local), `tsx`, Node built-in test runner, `lucide-static` (icon SVG strings), Biome.
+**Tech Stack:** TypeScript (local), `tsx`, Node built-in test runner, `yaml` (config parsing), `lucide-static` (icon SVG strings), Biome.
 
 **Spec:** `docs/knowledge_explorer_sidebar/2026-12-17-sidebar-design.md`
 
 ## Global Constraints
 
-- `NAV_ITEMS` in `apps/explorer/src/core/nav.ts` is the only place sidebar entries are defined.
+- `config/apps/explorer/nav.yaml` is the only place sidebar entries are defined. `NavConfig` (in `apps/explorer/src/core/nav.ts`) loads it, and the caller passes the file.
 - Every icon has a text label; collapsed items expose it as `title` and `aria-label`.
 - Exactly one nav item has `aria-current="page"`: the one matching the request path.
 - Routes are real links; the sidebar works without JavaScript.
@@ -22,26 +22,28 @@
 ## Task 1: Nav model and icons
 
 **Files:**
-- Create: `apps/explorer/src/core/types.ts`, `apps/explorer/src/core/nav.ts`, `apps/explorer/src/core/icons.ts`, `apps/explorer/tests/core/nav.test.ts`
+- Create: `apps/explorer/src/core/types.ts`, `apps/explorer/src/core/nav.ts`, `apps/explorer/src/core/icons.ts`, `config/apps/explorer/nav.yaml`, `apps/explorer/tests/core/nav.test.ts`, `.claude/rules/guidelines/styles/style_typescript.md`
 - Modify: `tsconfig.json`, `biome.json`, `README.md`
 
 **Interfaces:**
-- Produces: `NavGroupId`, `NavItem`, `KnowledgeRepository`, `RepositorySource` (types); `NAV_ITEMS: readonly NavItem[]`; `groupNav(items): Map<NavGroupId, NavItem[]>`; `findActive(items, path): NavItem | undefined`; `iconSvg(name: string): string`.
+- Produces: `NavGroupId`, `NavItem`, `KnowledgeRepository`, `RepositorySource` (types); `NavConfig.load(file: string | URL)` and `NavConfig.parse(text: string)`, each returning a `NavConfig` with `items: readonly NavItem[]`; `new Nav(items)` with `groups(): Map<NavGroupId, NavItem[]>` and `findActive(path): NavItem | undefined`; `iconSvg(name: string): string`.
 
-- [ ] **Step 1: README first.** Add a "Knowledge Explorer" usage line (`make serve`, added in Task 3) and `apps/explorer/` to File Structure.
-- [ ] **Step 2: Scope tooling.** Add `apps/**/*.ts` to `tsconfig.json` `include` and to `biome.json` `files.includes`.
-- [ ] **Step 3: Implement.**
-  - `types.ts`: the models from the design.
-  - `nav.ts`: `NAV_ITEMS` with the 11 entries from the design table. `findActive` matches a route exactly or as a path prefix followed by `/`, preferring the longest match.
-  - `icons.ts`: `iconSvg(name)` looks up `lucide-static` by name and throws on unknown names. Install `lucide-static` with `npm install` (never `make install`).
-- [ ] **Step 4: Write the tests** in `apps/explorer/tests/core/nav.test.ts`, and extend the `package.json` `test` script so it also runs `apps/*/tests/**/*.test.ts`:
-  - Every `NAV_ITEMS` entry has a unique `id`, a unique `route`, a non-empty `label` and `description`, and an `icon` that `iconSvg` resolves to an `<svg` string.
+- [x] **Step 1: README first.** Add a "Knowledge Explorer" usage line (`make serve`, added in Task 3) and `apps/explorer/` to File Structure.
+- [x] **Step 2: Scope tooling.** Add `apps/**/*.ts` to `tsconfig.json` `include` and to `biome.json` `files.includes`.
+- [x] **Step 3: Implement.**
+  - `types.ts`: the models from the design, and `NAV_GROUP_IDS` (from which `NavGroupId` is derived).
+  - `config/apps/explorer/nav.yaml`: the 11 entries from the design table.
+  - `nav.ts`: `NavConfig` reads and validates the YAML, naming the entry and field on error. `Nav.findActive` matches a route exactly or as a path prefix followed by `/`, preferring the longest match.
+  - `icons.ts`: `iconSvg(name)` looks up `lucide-static` by name and throws on unknown names. Install `yaml` and `lucide-static` with `npm install` (never `make install`).
+- [x] **Step 4: Write the tests** in `apps/explorer/tests/core/nav.test.ts`, and extend the `package.json` `test` script so it also runs `apps/*/tests/**/*.test.ts`:
+  - Every nav item has a unique `id`, a unique `route`, a non-empty `label` and `description`, and an `icon` that `iconSvg` resolves to an `<svg` string.
   - Each group has at most 7 items, and the only `footer` item is Settings.
-  - `findActive(NAV_ITEMS, "/explorer/a/b")` returns Explorer; `findActive(NAV_ITEMS, "/")` returns Home; `findActive(NAV_ITEMS, "/nope")` returns `undefined`.
-  - `groupNav` preserves `NAV_ITEMS` order within each group.
-- [ ] **Step 5: Run the tests.** `npm test` runs the new file and the 4 groups pass. To confirm the tests can fail, temporarily break one expectation (for example, an Explorer route typo) and check that `npm test` fails, then revert it.
-- [ ] **Step 6: Run `make test` and `make lint`.** Fix any Biome findings.
-- [ ] **Step 7: Commit** `README.md`, `tsconfig.json`, `biome.json`, `apps/explorer/src/core/*`, `apps/explorer/tests/core/nav.test.ts`, `package.json`, `package-lock.json`. Message: `Add sidebar nav model and icons`.
+  - `nav.findActive("/explorer/a/b")` returns Explorer; `nav.findActive("/")` returns Home; `nav.findActive("/nope")` and `nav.findActive("/explorerx")` return `undefined`.
+  - `nav.groups()` preserves item order within each group.
+  - `NavConfig.parse` rejects an empty or missing `nav` list and names the entry and field of a malformed entry; `iconSvg` throws on an unknown name.
+- [x] **Step 5: Run the tests.** `npm test` runs the new file and the 4 groups pass. To confirm the tests can fail, temporarily break one expectation (for example, an Explorer route typo) and check that `npm test` fails, then revert it.
+- [x] **Step 6: Run `make test` and `make lint`.** Fix any Biome findings.
+- [x] **Step 7: Commit** `README.md`, `tsconfig.json`, `biome.json`, `apps/explorer/src/core/*`, `apps/explorer/tests/core/nav.test.ts`, `package.json`, `package-lock.json`. Message: `Add sidebar nav model and icons`.
 
 ## Task 2: Sidebar and page rendering
 
@@ -49,7 +51,7 @@
 - Create: `apps/explorer/src/web/sidebar.ts`, `apps/explorer/src/web/page.ts`, `apps/explorer/tests/web/sidebar.test.ts`
 
 **Interfaces:**
-- Consumes: `NAV_ITEMS`, `groupNav`, `findActive`, `iconSvg` from Task 1.
+- Consumes: `Nav`, `NavConfig`, `iconSvg` from Task 1.
 - Produces: `renderSidebar(opts: { items: readonly NavItem[]; activePath: string; repository?: KnowledgeRepository }): string`; `renderPage(opts: { items; activePath; repository? ; item: NavItem }): string` (a full `<!DOCTYPE html>` document).
 
 - [ ] **Step 1: Write the failing tests** in `apps/explorer/tests/web/sidebar.test.ts`:
@@ -70,17 +72,17 @@
 - Modify: `Makefile`, `README.md`, `AGENTS.md`
 
 **Interfaces:**
-- Consumes: `renderPage`, `NAV_ITEMS`.
+- Consumes: `renderPage`, `Nav`, `NavConfig`.
 - Produces: `createServer(port?: number): http.Server`; `make serve`.
 
 - [ ] **Step 1: README first.** Add `make serve` to Usage and `apps/explorer/src/web/` to File Structure. Add the sidebar rule to `AGENTS.md` (one line linking to the README section).
 - [ ] **Step 2: Write the failing test** `apps/explorer/tests/web/server.test.ts`. It starts `createServer(0)`, then:
-  - `GET` on each `NAV_ITEMS` route returns 200 with `text/html` and the sidebar markup.
+  - `GET` on each nav item route returns 200 with `text/html` and the sidebar markup.
   - `GET /missing` returns 404.
   - `GET /explorer/a/b` returns 200 with Explorer active.
 - [ ] **Step 3: Run and see it fail.**
 - [ ] **Step 4: Implement.**
-  - `server.ts`: `createServer` resolves each request with `findActive`; non-matching requests get 404.
+  - `server.ts`: `createServer` resolves each request with `nav.findActive`; non-matching requests get 404.
   - `client.ts`: reads and writes `localStorage` key `sidebar:collapsed`; toggles a `data-collapsed` attribute on `<body>`; binds `Cmd/Ctrl+B`. Built into a static `client.js` response served at `/client.js`.
   - `styles.css`: icon rail when collapsed, visible focus rings, an active-item indicator, and an off-canvas drawer below 768px.
   - `Makefile`: `serve` runs `$(NPM) run dev -- apps/explorer/src/web/server.ts`. Add to `.PHONY` and `help`.
@@ -91,5 +93,5 @@
 ## Self-Review
 
 - **Spec coverage:** the 11 nav items and icons (Task 1); grouping, labels, `aria-current`, source badge (Task 2); one route per icon, collapse, `Cmd/Ctrl+B`, persistence, drawer (Task 3); README and AGENTS updates in the tasks that need them.
-- **Consistency:** names are `NAV_ITEMS`, `findActive`, `groupNav`, `iconSvg`, `renderSidebar`, `renderPage`, `createServer` in every task.
+- **Consistency:** names are `Nav`, `NavConfig`, `findActive`, `groups`, `iconSvg`, `renderSidebar`, `renderPage`, `createServer` in every task.
 - **Deferred:** remote source types, page content, Next.js and the template split are later plans.

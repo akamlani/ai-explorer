@@ -17,6 +17,7 @@ See [File Structure](README.md#file-structure) for the canonical layout, includi
 Additional repository conventions live in `.claude/rules/guidelines/` (see [File Structure](README.md#file-structure)). Read and follow the relevant rule files before working in their area:
 
 - For frontend work, read and follow `.claude/rules/guidelines/styles/style_frontend.md`.
+- For TypeScript code, read and follow `.claude/rules/guidelines/styles/style_typescript.md`.
 
 ## TypeScript Usage
 
