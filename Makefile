@@ -75,7 +75,7 @@ install_setup:
 # Developer tools: jq, GitHub CLI, then Claude GitHub App guidance.
 # Idempotent: tools already on PATH are skipped. Not used in CI.
 # Missing tools are installed with the first supported package manager found
-# (brew, apt-get, dnf, yum, pacman, zypper, apk, winget, choco, scoop);
+# (macOS: brew; Linux: brew, apt-get, dnf, yum, zypper);
 # override with PKG_INSTALL, for example: make install_tools PKG_INSTALL="sudo apt-get install -y"
 PKG_INSTALL ?=
 install_tools:
@@ -87,21 +87,14 @@ install_tools:
 		elif command -v apt-get >/dev/null 2>&1; then pm="$${sudo}apt-get install -y"; \
 		elif command -v dnf >/dev/null 2>&1; then pm="$${sudo}dnf install -y"; \
 		elif command -v yum >/dev/null 2>&1; then pm="$${sudo}yum install -y"; \
-		elif command -v pacman >/dev/null 2>&1; then pm="$${sudo}pacman -S --noconfirm"; \
 		elif command -v zypper >/dev/null 2>&1; then pm="$${sudo}zypper install -y"; \
-		elif command -v apk >/dev/null 2>&1; then pm="$${sudo}apk add"; \
-		elif command -v winget >/dev/null 2>&1; then pm="winget install --id"; \
-		elif command -v choco >/dev/null 2>&1; then pm="choco install -y"; \
-		elif command -v scoop >/dev/null 2>&1; then pm="scoop install"; \
 		fi; \
 	fi; \
 	for tool in jq gh; do \
 		if command -v $$tool >/dev/null 2>&1; then echo "$$tool: already installed"; continue; fi; \
-		pkg=$$tool; \
-		case "$$pm" in "winget install --id") [ "$$tool" = jq ] && pkg=jqlang.jq || pkg=GitHub.cli;; esac; \
-		[ -n "$$pm" ] || { echo "$$tool: missing and no supported package manager found; install it manually or set PKG_INSTALL"; exit 1; }; \
-		echo "$$tool: installing with: $$pm $$pkg"; \
-		$$pm $$pkg; \
+		[ -n "$$pm" ] || { echo "$$tool: missing and no supported package manager found (macOS: install Homebrew from https://brew.sh); install it manually or set PKG_INSTALL"; exit 1; }; \
+		echo "$$tool: installing with: $$pm $$tool"; \
+		$$pm $$tool; \
 	done
 	@command -v claude >/dev/null 2>&1 || { echo "Claude Code CLI not found; install it from https://claude.com/claude-code"; exit 1; }
 	@gh auth status >/dev/null 2>&1 && echo "gh: authenticated" || echo "gh: not authenticated; run: gh auth login"

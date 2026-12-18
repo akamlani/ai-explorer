@@ -8,7 +8,7 @@ Minimal TypeScript template using native ESM (`"type": "module"`, `NodeNext`) wi
 
 ```sh
 make help       # list Makefile targets
-make install_tools   # install jq and gh if missing via brew/apt/dnf/pacman/etc. (override: PKG_INSTALL="..."); checks claude and gh auth; prints Claude GitHub App steps
+make install_tools   # install jq and gh if missing via brew/apt/dnf/etc. (override: PKG_INSTALL="..."); checks claude and gh auth; prints Claude GitHub App steps
 make install    # npm init, install typescript + tsx (dev), set ESM, add build/dev/typecheck/watch scripts
 ```
 
