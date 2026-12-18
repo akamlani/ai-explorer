@@ -68,10 +68,10 @@ install_setup:
 link_dotfiles:
 	@echo "Linking Dotfiles..."
 	@for dir in .vscode; do \
-		mkdir -p $(GIT_ROOT)/$$dir; \
-		find $(GIT_ROOT)/$(DOTFILES_DIR)/$$dir -maxdepth 1 -mindepth 1 | \
-		while read src; do \
-			dest="$(GIT_ROOT)/$$dir/$$(basename $$src)"; \
+		mkdir -p "$(GIT_ROOT)/$$dir"; \
+		find "$(GIT_ROOT)/$(DOTFILES_DIR)/$$dir" -maxdepth 1 -mindepth 1 | \
+		while IFS= read -r src; do \
+			dest="$(GIT_ROOT)/$$dir/$$(basename "$$src")"; \
 			{ [ -d "$$dest" ] && ! [ -L "$$dest" ]; } || ln -sfn "$$src" "$$dest"; \
 		done; \
 	done
