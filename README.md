@@ -25,7 +25,7 @@ make typecheck                          # npm run typecheck: type-check without 
 make watch                              # npm run watch: recompile on change
 make lint                               # biome check: lint + format check (examples/, tests/, apps/)
 make format                             # biome check --write: apply fixes
-make test                               # npm test: node --test (via tsx) on tests/**/*.test.ts
+make test                               # npm test: node --test (via tsx) on tests/**/*.test.ts and apps/*/tests/**/*.test.ts
 make ci-install                         # npm ci: clean install from package-lock.json (never edits package.json)
 make ci                                 # ci-install, typecheck, lint, test, build: the same checks CI runs
 make clean                              # remove dist, outputs/, *.out, .DS_Store (excludes .git)

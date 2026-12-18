@@ -51,7 +51,7 @@ install:
 	$(NPM) pkg set scripts.dev="tsx"
 	$(NPM) pkg set scripts.typecheck="tsc --noEmit"
 	$(NPM) pkg set scripts.watch="tsc --watch"
-	$(NPM) pkg set scripts.test='node --import tsx --test "tests/**/*.test.ts"'
+	$(NPM) pkg set scripts.test='node --import tsx --test "tests/**/*.test.ts" "apps/*/tests/**/*.test.ts"'
 
 info:
 	node --version
