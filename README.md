@@ -54,6 +54,7 @@ claude-review.yml # automatic review via the official code-review plugin on PR o
 - Only users with write access can trigger Claude; PRs from forks are skipped.
 - Greptile is a GitHub App, not a workflow: install it on the repo; settings live in `.greptile/` (`config.json`, `rules.md`).
 - AI review is advisory. Do not make it a required check.
+- Dependabot (`.github/dependabot.yml`) opens weekly update PRs for npm and GitHub Actions. CI runs on them; the Claude review skips them because Dependabot PRs get no repository secrets.
 
 ## File Structure
 
@@ -76,6 +77,7 @@ docs/                        # project documentation (.gitkeep while empty)
 .github/workflows/claude.yml    # Claude responds to @claude in issues, PRs, comments, reviews
 .github/workflows/claude-review.yml   # automatic Claude review of non-draft PRs (advisory)
 .greptile/                   # Greptile review settings (config.json) and rules (rules.md)
+.github/dependabot.yml      # weekly npm and GitHub Actions update PRs
 .github/pull_request_template.md   # PR summary, test plan, checklist
 .github/ISSUE_TEMPLATE/      # bug report and feature request templates
 .vscode/                     # symlinks created by make link_dotfiles
