@@ -41,6 +41,17 @@ make link_dotfiles   # symlink each entry of $(DOTFILES_DIR)/.vscode into <repo 
 - Settings live in `config/runtime/runtime.env`: `GIT_USER`, `DOTFILES_REMOTE`, `DOTFILES_REPO`, `DOTFILES_DIR`, `BRANCH`.
 - The repo root comes from `GIT_ROOT` (`git rev-parse --show-toplevel`), defined in the `Makefile`.
 
+## CI and Review
+
+```text
+ci.yml           # every push and PR: make ci (read-only permissions)
+claude.yml       # @claude mentions in issues, issue comments, PR comments, reviews
+```
+
+- Claude workflows need a repository secret, `ANTHROPIC_API_KEY` or `CLAUDE_CODE_OAUTH_TOKEN`, and the Claude GitHub App installed on the repo (`/install-github-app` in Claude Code).
+- Only users with write access can trigger Claude; PRs from forks are skipped.
+- AI review is advisory. Do not make it a required check.
+
 ## File Structure
 
 ```text
@@ -59,6 +70,7 @@ docs/                        # project documentation (.gitkeep while empty)
   styles/style_frontend.md   # frontend stack: Shadcn, NextJS, Tailwind CSS
 .nvmrc                       # Node version used by CI (26)
 .github/workflows/ci.yml     # CI: runs make ci on every push and pull request
+.github/workflows/claude.yml    # Claude responds to @claude in issues, PRs, comments, reviews
 .github/pull_request_template.md   # PR summary, test plan, checklist
 .github/ISSUE_TEMPLATE/      # bug report and feature request templates
 .vscode/                     # symlinks created by make link_dotfiles
