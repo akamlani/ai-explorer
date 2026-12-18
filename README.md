@@ -2,13 +2,13 @@
 
 Minimal TypeScript template using native ESM (`"type": "module"`, `NodeNext`) with TypeScript and `tsx` installed locally. Do not install TypeScript globally.
 
-**Requirements:** Node.js, npm, make. Developer tools (macOS, Homebrew): jq, GitHub CLI (`gh`), Claude Code CLI; see `make install_tools`.
+**Requirements:** Node.js, npm, make. Developer tools: jq, GitHub CLI (`gh`), Claude Code CLI; see `make install_tools`.
 
 ## Setup
 
 ```sh
 make help       # list Makefile targets
-make install_tools   # brew install jq and gh if missing; checks claude and gh auth; prints Claude GitHub App steps
+make install_tools   # install jq and gh if missing via brew/apt/dnf/pacman/etc. (override: PKG_INSTALL="..."); checks claude and gh auth; prints Claude GitHub App steps
 make install    # npm init, install typescript + tsx (dev), set ESM, add build/dev/typecheck/watch scripts
 ```
 

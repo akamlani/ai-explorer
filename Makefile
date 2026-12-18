@@ -39,7 +39,7 @@ help:
 	@printf "  %-31s %s\n" "make format" "Apply Biome lint fixes and formatting"
 	@printf "  %-31s %s\n" "make ci-install" "Clean install from package-lock.json (npm ci)"
 	@printf "  %-31s %s\n" "make ci" "Run the CI checks: ci-install, typecheck, lint, test, build"
-	@printf "  %-31s %s\n" "make install_tools" "Install jq and GitHub CLI (Homebrew); Claude GitHub App steps"
+	@printf "  %-31s %s\n" "make install_tools" "Install jq and GitHub CLI (any common package manager); Claude GitHub App steps"
 	@printf "  %-31s %s\n" "make link_dotfiles" "Symlink .vscode entries from the dotfiles clone"
 	@printf "  %-31s %s\n" "make clean" "Remove generated files and folders"
 
@@ -72,14 +72,36 @@ install_setup:
 	touch .env.template
 	touch docs/.gitkeep
 
-# Developer tools (macOS/Homebrew): jq, GitHub CLI, then Claude GitHub App guidance.
+# Developer tools: jq, GitHub CLI, then Claude GitHub App guidance.
 # Idempotent: tools already on PATH are skipped. Not used in CI.
-BREW ?= brew
+# Missing tools are installed with the first supported package manager found
+# (brew, apt-get, dnf, yum, pacman, zypper, apk, winget, choco, scoop);
+# override with PKG_INSTALL, for example: make install_tools PKG_INSTALL="sudo apt-get install -y"
+PKG_INSTALL ?=
 install_tools:
-	@command -v $(BREW) >/dev/null 2>&1 || { echo "Homebrew is required: https://brew.sh"; exit 1; }
-	@for tool in jq gh; do \
-		if command -v $$tool >/dev/null 2>&1; then echo "$$tool: already installed"; \
-		else $(BREW) install $$tool; fi; \
+	@set -e; \
+	pm="$(PKG_INSTALL)"; \
+	if [ -z "$$pm" ]; then \
+		sudo=""; [ "$$(id -u)" -eq 0 ] || ! command -v sudo >/dev/null 2>&1 || sudo="sudo "; \
+		if command -v brew >/dev/null 2>&1; then pm="brew install"; \
+		elif command -v apt-get >/dev/null 2>&1; then pm="$${sudo}apt-get install -y"; \
+		elif command -v dnf >/dev/null 2>&1; then pm="$${sudo}dnf install -y"; \
+		elif command -v yum >/dev/null 2>&1; then pm="$${sudo}yum install -y"; \
+		elif command -v pacman >/dev/null 2>&1; then pm="$${sudo}pacman -S --noconfirm"; \
+		elif command -v zypper >/dev/null 2>&1; then pm="$${sudo}zypper install -y"; \
+		elif command -v apk >/dev/null 2>&1; then pm="$${sudo}apk add"; \
+		elif command -v winget >/dev/null 2>&1; then pm="winget install --id"; \
+		elif command -v choco >/dev/null 2>&1; then pm="choco install -y"; \
+		elif command -v scoop >/dev/null 2>&1; then pm="scoop install"; \
+		fi; \
+	fi; \
+	for tool in jq gh; do \
+		if command -v $$tool >/dev/null 2>&1; then echo "$$tool: already installed"; continue; fi; \
+		pkg=$$tool; \
+		case "$$pm" in "winget install --id") [ "$$tool" = jq ] && pkg=jqlang.jq || pkg=GitHub.cli;; esac; \
+		[ -n "$$pm" ] || { echo "$$tool: missing and no supported package manager found; install it manually or set PKG_INSTALL"; exit 1; }; \
+		echo "$$tool: installing with: $$pm $$pkg"; \
+		$$pm $$pkg; \
 	done
 	@command -v claude >/dev/null 2>&1 || { echo "Claude Code CLI not found; install it from https://claude.com/claude-code"; exit 1; }
 	@gh auth status >/dev/null 2>&1 && echo "gh: authenticated" || echo "gh: not authenticated; run: gh auth login"
