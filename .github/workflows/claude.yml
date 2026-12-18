@@ -47,7 +47,7 @@ jobs:
             admin|maintain|write) echo "allowed=true" >> "$GITHUB_OUTPUT" ;;
             *) echo "allowed=false" >> "$GITHUB_OUTPUT"; echo "Assigner $SENDER has '$perm' permission; skipping." ;;
           esac
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         if: steps.gate.outputs.allowed == 'true'
         with:
           fetch-depth: 1
