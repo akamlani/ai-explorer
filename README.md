@@ -20,6 +20,8 @@ make run FILE=examples/sample/index.ts   # npm run dev -- <file>: run TypeScript
 node dist/examples/sample/index.js       # run compiled output (no `start` script is defined)
 make typecheck                           # npm run typecheck: type-check without emitting
 make watch                               # npm run watch: recompile on change
+make ci-install                          # npm ci: clean install from package-lock.json (never edits package.json)
+make ci                                  # ci-install, typecheck, build: the same checks CI runs
 make clean                               # remove dist, outputs/, *.out, .DS_Store (excludes .git)
 ```
 
@@ -50,6 +52,8 @@ docs/                        # project documentation (.gitkeep while empty)
 .agents/                     # reserved for agent configuration (currently empty)
 .claude/rules/guidelines/    # modular conventions referenced by AGENTS.md
   styles/style_frontend.md   # frontend stack: Shadcn, NextJS, Tailwind CSS
+.nvmrc                       # Node version used by CI (26)
+.github/workflows/ci.yml     # CI: runs make ci on every push and pull request
 .vscode/                     # symlinks created by make link_dotfiles
 README.md                    # overview and usage
 AGENTS.md                    # rules for coding agents

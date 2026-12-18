@@ -20,7 +20,7 @@ endif
 
 
 #################### Makefile Context
-.PHONY: help install info build run typecheck watch clean
+.PHONY: help install info build run typecheck watch clean ci-install ci
 
 NPM := npm
 NPX := npx --no-install
@@ -34,6 +34,9 @@ help:
 	@printf "  %-31s %s\n" "make run FILE=path/to/file.ts" "Execute any TypeScript file directly using npm run dev"
 	@printf "  %-31s %s\n" "make typecheck" "Type-check TypeScript without emitting files"
 	@printf "  %-31s %s\n" "make watch" "Run TypeScript in watch mode"
+	@printf "  %-31s %s\n" "make ci-install" "Clean install from package-lock.json (npm ci)"
+	@printf "  %-31s %s\n" "make ci" "Run the CI checks: ci-install, typecheck, build"
+	@printf "  %-31s %s\n" "make link_dotfiles" "Symlink .vscode entries from the dotfiles clone"
 	@printf "  %-31s %s\n" "make clean" "Remove generated files and folders"
 
 install:
@@ -59,7 +62,7 @@ build:
 install_setup:
 	@echo "Installing Setup for $(PACKAGE_NAME)..."
 	mkdir -p .$(PACKAGE_NAME)/.memory
-	mkdir -p _build config data docs
+	mkdir -p _build config data docs tests
 	mkdir -p .agents .claude
 	touch .env.template
 	touch docs/.gitkeep
@@ -87,6 +90,14 @@ endif
 
 typecheck:
 	$(NPM) run typecheck
+
+#################### CI
+# CI-safe install: never edits package.json (unlike `make install`)
+ci-install:
+	$(NPM) ci
+
+# Same checks CI runs; prerequisite order matters
+ci: ci-install typecheck build
 
 watch:
 	$(NPM) run watch
