@@ -2,40 +2,44 @@
 
 This repository is a small TypeScript template. Keep changes focused and avoid adding framework or build-tool assumptions unless the user asks for them.
 
+`README.md` is the source of truth for what exists and how to run it. This file holds only rules for agents; do not repeat README content here.
+
 ## Project Structure
 
-Refer to `README.md` for the canonical file structure. Update the README first when adding, removing, or changing top-level project files or generated-output conventions.
+See [File Structure](README.md#file-structure) for the canonical layout, including ignored and generated paths.
+
+- Update the README first when adding, removing, or changing top-level project files, directories, or generated-output conventions.
+- Follow `.gitignore`. Never commit ignored paths or describe them as tracked content.
+- Never commit real secrets or a populated env file. Add new variable names to `.env.template` without values.
 
 ## Modular Rules
 
-Additional Codex-facing repository conventions live in `.codex/rules/`. Read and follow the relevant rule files before working in their area:
+Additional repository conventions live in `.claude/rules/guidelines/` (see [File Structure](README.md#file-structure)). Read and follow the relevant rule files before working in their area:
 
-- For frontend work, read and follow `.codex/rules/style_frontend.md`.
+- For frontend work, read and follow `.claude/rules/guidelines/styles/style_frontend.md`.
 
 ## TypeScript Usage
 
-- Always install and use TypeScript locally through npm.
-- Do not use global TypeScript installs or global `tsc` assumptions.
+Commands and setup are described in [Setup](README.md#setup) and [Usage](README.md#usage). Rules:
+
+- Always install and use TypeScript locally through npm. Do not use global TypeScript installs or global `tsc` assumptions.
 - Treat this template as native ESM. Keep `package.json` set to `"type": "module"` unless the user explicitly asks for CommonJS.
-- This template supports direct TypeScript imports. Use explicit `.ts` extensions in relative TypeScript source imports, for example `import { add } from "./math.ts";`.
+- Use explicit `.ts` extensions in relative TypeScript source imports, for example `import { add } from "./math.ts";`.
 - Keep `allowImportingTsExtensions` and `rewriteRelativeImportExtensions` together so source can import `.ts` files while emitted JavaScript points at `.js` files.
 - Use the local `tsx` dependency for direct TypeScript execution. Keep the `dev` npm script generic (`tsx`) and pass entrypoint files as arguments.
-- Use `make help` to inspect the available workflow commands.
-- `make install` initializes npm, installs local TypeScript and `tsx`, sets `"type": "module"`, and writes the standard npm scripts with `npm pkg set`.
-- `make build` relies on `tsconfig.json`; keep its `include`, `rootDir`, and `outDir` settings aligned with the file structure in `README.md`.
-- Keep `rootDir` as `.` unless the user explicitly asks to change the emitted `dist/` layout.
-- Do not assume `npm start` exists. This template runs compiled samples directly with `node` unless a project-specific runtime entrypoint is added.
+- Keep `tsconfig.json` `include`, `rootDir`, and `outDir` aligned with the README file structure. Keep `rootDir` as `.` unless the user explicitly asks to change the emitted `dist/` layout.
+- Do not assume `npm start` exists.
 - Do not hardcode a TypeScript entrypoint in package scripts or Makefile targets unless the user asks for a project-specific entrypoint. Use `make run FILE=...` for direct execution.
-- Prefer the Makefile targets for common workflows:
-  - `make help`
-  - `make install`
-  - `make info`
-  - `make build`
-  - `make run`
-  - `make typecheck`
-  - `make watch`
-  - `make clean`
+- Prefer the Makefile targets over raw npm or tool commands. Run `make help` to list them.
+
+## Dotfiles
+
+Behavior and configuration are described in [Dotfiles](README.md#dotfiles). Rules:
+
+- Change dotfile settings in `config/runtime/runtime.env`, not in the Makefile.
+- Never let `GIT_ROOT` or `DOTFILES_DIR` expand to an empty string in a target; paths built from them must stay anchored to the repository.
+- Do not hand-edit or commit the generated `.vscode/` symlinks unless the user asks.
 
 ## Cleanup
 
-Use `make clean` for generated files. It removes `dist`, `outputs` directories, `*.out` files, and `.DS_Store` files while excluding `.git`.
+Use `make clean` for generated files (see [Usage](README.md#usage)). Keep `.git` excluded from any cleanup change.

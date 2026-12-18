@@ -1,3 +1,25 @@
+# Makefile for setting up environment
+#################### Read Environment
+RUNTIME_FILE := ./config/runtime/runtime.env
+include $(RUNTIME_FILE)
+
+#################### Makefile Configuration
+GIT_ROOT ?= $(shell git rev-parse --show-toplevel)
+PROJECT_DIR ?= $(GIT_ROOT)
+
+# e.g., Darwin for MacOS
+PLATFORM_TYPE = $(shell uname)
+# dynamically detect shell type as bash or zsh
+ifeq ($(shell basename $(SHELL)), zsh)
+        SHELL := zsh
+		SHELL_CONFIG := $(HOME)/.zshrc
+else
+        SHELL := bash
+		SHELL_CONFIG := $(HOME)/.bashrc
+endif
+
+
+#################### Makefile Context
 .PHONY: help install info build run typecheck watch clean
 
 NPM := npm
@@ -31,6 +53,31 @@ info:
 build:
 	$(NPM) run build
 
+#################### Project Setup
+.PHONY: install_setup link_dotfiles
+
+install_setup:
+	@echo "Installing Setup for $(PACKAGE_NAME)..."
+	mkdir -p .$(PACKAGE_NAME)/.memory
+	mkdir -p _build config data docs
+	mkdir -p .agents .claude
+	touch .env.template
+	touch docs/.gitkeep
+
+# links dotfiles contents individually so any existing entries are preserved
+link_dotfiles:
+	@echo "Linking Dotfiles..."
+	@for dir in .vscode; do \
+		mkdir -p "$(GIT_ROOT)/$$dir"; \
+		find "$(GIT_ROOT)/$(DOTFILES_DIR)/$$dir" -maxdepth 1 -mindepth 1 | \
+		while IFS= read -r src; do \
+			dest="$(GIT_ROOT)/$$dir/$$(basename "$$src")"; \
+			{ [ -d "$$dest" ] && ! [ -L "$$dest" ]; } || ln -sfn "$$src" "$$dest"; \
+		done; \
+	done
+
+
+#################### TSC Specific
 run:
 ifndef FILE
 	$(error Set FILE to the TypeScript file to run, for example: make run FILE=examples/sample/index.ts)

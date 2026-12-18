@@ -2,10 +2,23 @@ node_modules/
 dist/
 outputs/
 
-*.out
-.DS_Store
-
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
+
+# for dotfiles
+# .vscode
+# .vscode/
+# .github
+# .github/
+
+# Repositories, Logs, temporary files
+_build/
+outputs/
+logs/
+/stores/
+/experiments/
+/data/
+*.out
+.DS_Store
