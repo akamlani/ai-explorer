@@ -62,7 +62,7 @@ tsconfig.json                # compiler config; rootDir "." and output under dis
 package.json                 # ESM mode, dev dependencies, npm scripts
 package-lock.json            # locked dependency versions
 examples/                    # TypeScript sources compiled by make build
-tests/                       # *.test.ts files run by make test
+tests/                       # *.test.ts files run by make test; also compiled to dist/tests by make build
 biome.json                   # Biome lint/format config; follows .gitignore, covers examples/ and tests/
 config/runtime/runtime.env   # dotfiles settings read by the Makefile
 .env.template                # local environment variables; copy to an untracked file, never commit secrets

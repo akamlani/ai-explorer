@@ -100,8 +100,13 @@ typecheck:
 ci-install:
 	$(NPM) ci
 
-# Same checks CI runs; prerequisite order matters
-ci: ci-install typecheck lint test build
+# Same checks CI runs, always in order (safe under make -j: npm ci replaces node_modules)
+ci:
+	$(MAKE) ci-install
+	$(MAKE) typecheck
+	$(MAKE) lint
+	$(MAKE) test
+	$(MAKE) build
 
 watch:
 	$(NPM) run watch
