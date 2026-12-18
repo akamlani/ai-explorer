@@ -1,0 +1,10 @@
+{
+    "autoReview": ["open", "push"],
+    "ignorePatterns": "dist/**\nnode_modules/**\n_build/**\npackage-lock.json",
+    "summarySection": {
+        "included": true,
+        "collapsible": true,
+        "defaultOpen": false
+    },
+    "instructions": "Native-ESM TypeScript template driven by the Makefile. TypeScript is installed locally; relative imports use explicit .ts extensions. CI runs make ci."
+}

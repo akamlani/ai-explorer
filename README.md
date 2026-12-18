@@ -20,6 +20,11 @@ make run FILE=examples/sample/index.ts   # npm run dev -- <file>: run TypeScript
 node dist/examples/sample/index.js       # run compiled output (no `start` script is defined)
 make typecheck                           # npm run typecheck: type-check without emitting
 make watch                               # npm run watch: recompile on change
+make lint                                # biome check: lint + format check (examples/, tests/)
+make format                              # biome check --write: apply fixes
+make test                                # npm test: node --test (via tsx) on tests/**/*.test.ts
+make ci-install                          # npm ci: clean install from package-lock.json (never edits package.json)
+make ci                                  # ci-install, typecheck, lint, test, build: the same checks CI runs
 make clean                               # remove dist, outputs/, *.out, .DS_Store (excludes .git)
 ```
 
@@ -36,6 +41,19 @@ make link_dotfiles   # symlink each entry of $(DOTFILES_DIR)/.vscode into <repo 
 - Settings live in `config/runtime/runtime.env`: `GIT_USER`, `DOTFILES_REMOTE`, `DOTFILES_REPO`, `DOTFILES_DIR`, `BRANCH`.
 - The repo root comes from `GIT_ROOT` (`git rev-parse --show-toplevel`), defined in the `Makefile`.
 
+## CI and Review
+
+```text
+ci.yml           # every push and PR: make ci (read-only permissions)
+claude.yml       # @claude mentions in issues, issue comments, PR comments, reviews
+claude-review.yml # automatic review via the official code-review plugin on PR open/update/ready (skips drafts); comments only
+```
+
+- Claude workflows need the repository secret `CLAUDE_CODE_OAUTH_TOKEN` (uses your Claude subscription; create it with `claude setup-token`) and the Claude GitHub App installed on the repo (`/install-github-app` in Claude Code). No `ANTHROPIC_API_KEY` is used.
+- Only users with write access can trigger Claude; PRs from forks are skipped.
+- Greptile is a GitHub App, not a workflow: install it on the repo; settings live in `.greptile/` (`config.json`, `rules.md`).
+- AI review is advisory. Do not make it a required check.
+
 ## File Structure
 
 ```text
@@ -44,12 +62,21 @@ tsconfig.json                # compiler config; rootDir "." and output under dis
 package.json                 # ESM mode, dev dependencies, npm scripts
 package-lock.json            # locked dependency versions
 examples/                    # TypeScript sources compiled by make build
+tests/                       # *.test.ts files run by make test
+biome.json                   # Biome lint/format config; follows .gitignore, covers examples/ and tests/
 config/runtime/runtime.env   # dotfiles settings read by the Makefile
 .env.template                # local environment variables; copy to an untracked file, never commit secrets
 docs/                        # project documentation (.gitkeep while empty)
 .agents/                     # reserved for agent configuration (currently empty)
 .claude/rules/guidelines/    # modular conventions referenced by AGENTS.md
   styles/style_frontend.md   # frontend stack: Shadcn, NextJS, Tailwind CSS
+.nvmrc                       # Node version used by CI (26)
+.github/workflows/ci.yml     # CI: runs make ci on every push and pull request
+.github/workflows/claude.yml    # Claude responds to @claude in issues, PRs, comments, reviews
+.github/workflows/claude-review.yml   # automatic Claude review of non-draft PRs (advisory)
+.greptile/                   # Greptile review settings (config.json) and rules (rules.md)
+.github/pull_request_template.md   # PR summary, test plan, checklist
+.github/ISSUE_TEMPLATE/      # bug report and feature request templates
 .vscode/                     # symlinks created by make link_dotfiles
 README.md                    # overview and usage
 AGENTS.md                    # rules for coding agents

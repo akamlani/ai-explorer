@@ -40,6 +40,16 @@ Behavior and configuration are described in [Dotfiles](README.md#dotfiles). Rule
 - Never let `GIT_ROOT` or `DOTFILES_DIR` expand to an empty string in a target; paths built from them must stay anchored to the repository.
 - Do not hand-edit or commit the generated `.vscode/` symlinks unless the user asks.
 
+## CI and Review
+
+Workflows and secrets are described in [CI and Review](README.md#ci-and-review). Rules:
+
+- Run `make ci` before finishing a change.
+- Workflows call Makefile targets, not raw `npm` or `tsc` commands. Never run `make install` in CI; use `make ci-install`.
+- Keep workflow permissions least-privilege: CI stays read-only; only the Claude workflows may write.
+- Never commit secrets or hardcode keys in workflows; use repository secrets.
+- AI review is advisory; do not make it a required check.
+
 ## Cleanup
 
 Use `make clean` for generated files (see [Usage](README.md#usage)). Keep `.git` excluded from any cleanup change.
