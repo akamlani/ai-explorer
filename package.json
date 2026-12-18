@@ -1,14 +1,14 @@
 {
-  "name": "velari-tsc-template",
+  "name": "ai-explorer",
   "version": "1.0.0",
-  "description": "A minimal TypeScript repository template that installs and runs TypeScript locally. Do not install TypeScript globally for this project.",
+  "description": "AI Explorer: a Knowledge Explorer UI for browsing and analyzing local and remote knowledge repositories, in plain TypeScript.",
   "main": "index.js",
   "scripts": {
     "build": "tsc",
     "dev": "tsx",
     "typecheck": "tsc --noEmit",
     "watch": "tsc --watch",
-    "test": "node --import tsx --test \"tests/**/*.test.ts\""
+    "test": "node --import tsx --test \"tests/**/*.test.ts\" \"apps/*/tests/**/*.test.ts\""
   },
   "keywords": [],
   "author": "",
@@ -25,10 +25,14 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/akamlani/velari-tsc-template.git"
+    "url": "git+https://github.com/akamlani/ai-explorer.git"
   },
   "bugs": {
-    "url": "https://github.com/akamlani/velari-tsc-template/issues"
+    "url": "https://github.com/akamlani/ai-explorer/issues"
   },
-  "homepage": "https://github.com/akamlani/velari-tsc-template#readme"
+  "homepage": "https://github.com/akamlani/ai-explorer#readme",
+  "dependencies": {
+    "lucide-static": "^1.94.0",
+    "yaml": "^2.9.1"
+  }
 }

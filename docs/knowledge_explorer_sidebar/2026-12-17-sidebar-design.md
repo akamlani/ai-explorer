@@ -11,7 +11,7 @@ A UI for exploring knowledge repositories: local folders with nested subdirector
 
 - One sidebar entry per page, each with an icon and a text label.
 - Each icon opens a real route (full page load), so a page can be linked, bookmarked and reloaded.
-- A single source of truth for sidebar entries (`NAV_ITEMS`).
+- A single source of truth for sidebar entries (`config/apps/explorer/nav.yaml`, loaded by `NavConfig`).
 - Works in plain TypeScript now, with no framework, and is portable to Next.js + Shadcn later.
 
 ## Non-goals
@@ -70,12 +70,13 @@ Icons come from Lucide, which is Shadcn's default set, so the Next.js phase reus
 
 ```text
 apps/explorer/src/core/types.ts     NavGroupId, NavItem, KnowledgeRepository, RepositorySource
-apps/explorer/src/core/nav.ts       NAV_ITEMS (single source of truth), groupNav, findActive
+apps/explorer/src/core/nav.ts       NavConfig (loads and validates YAML), Nav (groups, findActive)
+config/apps/explorer/nav.yaml       sidebar entries: the single source of truth
 apps/explorer/src/core/icons.ts     iconSvg(name) -> SVG string, from lucide-static
 apps/explorer/src/web/sidebar.ts    renderSidebar(...) -> HTML string
 apps/explorer/src/web/page.ts       renderPage(item, body) -> full HTML document
 apps/explorer/src/web/client.ts     collapse toggle, localStorage, Cmd/Ctrl+B
-apps/explorer/src/web/server.ts     node:http server: one route per NAV_ITEMS entry, else 404
+apps/explorer/src/web/server.ts     node:http server: one route per nav item, else 404
 apps/explorer/src/web/styles.css    plain CSS with utility-style variables
 apps/explorer/tests/core/nav.test.ts
 apps/explorer/tests/web/sidebar.test.ts
@@ -92,14 +93,14 @@ apps/explorer/tests/web/sidebar.test.ts
 
 - `README.md` is updated first: File Structure (adds `apps/`) and a "Knowledge Explorer" usage line.
 - `tsconfig.json` `include` adds `apps/**/*.ts`. `biome.json` `files.includes` adds `apps/**/*.ts`. `rootDir` stays `.`.
-- `lucide-static` is a runtime dependency, installed with `npm install`, never `make install`.
+- `yaml` and `lucide-static` are runtime dependencies, installed with `npm install`, never `make install`.
 - A `make serve` target wraps `make run FILE=apps/explorer/src/web/server.ts`.
-- `AGENTS.md` gets one rule: sidebar entries are defined only in `NAV_ITEMS`.
+- `AGENTS.md` gets one rule: sidebar entries are defined only in `config/apps/explorer/nav.yaml`.
 
 ## Later phases
 
-- **Phase 2:** split into `packages/core` (types, `NAV_ITEMS`, grouping, active matching) and renderers: `apps/explorer` (the Phase 1 app, importing core) and a Next.js sibling such as `apps/explorer-next`. Npm workspaces arrive with the second package. `core` has no DOM or framework dependency.
-- **Phase 3:** Next.js App Router with Shadcn `Sidebar` (`SidebarProvider`, `Sidebar collapsible="icon"`, `SidebarMenuButton` with `tooltip` and `isActive`, `SidebarTrigger`, `SidebarRail`), reading the same `NAV_ITEMS` with `lucide-react`.
+- **Phase 2:** split into `packages/core` (types, `NavConfig`, `Nav`) and renderers: `apps/explorer` (the Phase 1 app, importing core) and a Next.js sibling such as `apps/explorer-next`. Npm workspaces arrive with the second package. `core` has no DOM or framework dependency.
+- **Phase 3:** Next.js App Router with Shadcn `Sidebar` (`SidebarProvider`, `Sidebar collapsible="icon"`, `SidebarMenuButton` with `tooltip` and `isActive`, `SidebarTrigger`, `SidebarRail`), reading the same nav config with `lucide-react`.
 
 ## Left to the builder
 
