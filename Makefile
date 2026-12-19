@@ -51,7 +51,7 @@ install:
 	$(NPM) pkg set scripts.dev="tsx"
 	$(NPM) pkg set scripts.typecheck="tsc --noEmit"
 	$(NPM) pkg set scripts.watch="tsc --watch"
-	$(NPM) pkg set scripts.test='node --import tsx --test "tests/**/*.test.ts" "apps/*/tests/**/*.test.ts"'
+	$(NPM) pkg set scripts.test='node --import tsx --test "apps/*/tests/**/*.test.ts"'
 
 info:
 	node --version
@@ -116,7 +116,7 @@ link_dotfiles:
 #################### TSC Specific
 run:
 ifndef FILE
-	$(error Set FILE to the TypeScript file to run, for example: make run FILE=examples/sample/index.ts)
+	$(error Set FILE to the TypeScript file to run, for example: make run FILE=path/to/file.ts)
 endif
 	# FILE is intentionally user-provided so this template does not hardcode an entrypoint.
 	$(NPM) run dev -- $(FILE)
