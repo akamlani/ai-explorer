@@ -1,6 +1,15 @@
 import * as lucide from "lucide-static";
 
-/** SVG markup for a Lucide icon by name (for example `House`). Throws on an unknown name. */
+/**
+ * Return the SVG markup for a Lucide icon.
+ *
+ * @param name - Lucide icon name in PascalCase, as used in `nav.yaml`.
+ * @throws Error when no icon has that name.
+ *
+ * @example
+ * iconSvg("FolderTree")   // '<svg …>…</svg>'
+ * iconSvg("Folder Tree")  // Error: unknown icon: "Folder Tree"
+ */
 export function iconSvg(name: string): string {
     const svg: unknown = (lucide as Record<string, unknown>)[name];
     if (typeof svg !== "string") {

@@ -18,6 +18,7 @@ Additional repository conventions live in `.claude/rules/guidelines/` (see [File
 
 - For frontend work, read and follow `.claude/rules/guidelines/styles/style_frontend.md`.
 - For TypeScript code, read and follow `.claude/rules/guidelines/styles/style_typescript.md`.
+- For comments and docstrings on TypeScript code, read and follow `.claude/rules/guidelines/styles/style_typescript_comments.md`.
 
 ## TypeScript Usage
 

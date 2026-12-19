@@ -1,0 +1,31 @@
+<template id="sidebar">
+  <nav class="sidebar" aria-label="Primary">
+    {{{repository}}}
+    {{{groups}}}
+  </nav>
+</template>
+
+<template id="group">
+  <div class="nav-group" data-group="{{group}}">
+    <p class="nav-section-label">{{label}}</p>
+    <ul>
+      {{{links}}}
+    </ul>
+  </div>
+</template>
+
+<template id="link">
+  <li>
+    <a class="nav-link" href="{{route}}" aria-label="{{label}}" title="{{label}}" aria-current="{{current}}">
+      <span class="nav-icon" aria-hidden="true">{{{icon}}}</span>
+      <span class="nav-label">{{label}}</span>
+    </a>
+  </li>
+</template>
+
+<template id="repository">
+  <div class="nav-repository" data-source="{{source}}">
+    <span class="nav-icon" aria-hidden="true">{{{icon}}}</span>
+    <span class="nav-label">{{name}}</span>
+  </div>
+</template>
