@@ -47,10 +47,11 @@ export class Template {
      * Template.load("sidebar", "nope")    // Error: template: no block "nope" in sidebar.html
      */
     static load(file: string, id?: string): Template {
+        // Normalize CRLF checkouts so the block pattern can match on "\n".
         const source = readFileSync(
             new URL(`./templates/${file}.html`, import.meta.url),
             "utf8",
-        );
+        ).replace(/\r\n?/g, "\n");
         if (id === undefined) {
             return new Template(source.trim());
         }
