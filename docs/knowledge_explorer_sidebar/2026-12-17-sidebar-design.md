@@ -73,14 +73,18 @@ apps/explorer/src/core/types.ts     NavGroupId, NavItem, KnowledgeRepository, Re
 apps/explorer/src/core/nav.ts       NavConfig (loads and validates YAML), Nav (groups, findActive)
 config/apps/explorer/nav.yaml       sidebar entries: the single source of truth
 apps/explorer/src/core/icons.ts     iconSvg(name) -> SVG string, from lucide-static
-apps/explorer/src/web/sidebar.ts    renderSidebar(...) -> HTML string
-apps/explorer/src/web/page.ts       renderPage(item, body) -> full HTML document
-apps/explorer/src/web/client.ts     collapse toggle, localStorage, Cmd/Ctrl+B
-apps/explorer/src/web/server.ts     node:http server: one route per nav item, else 404
-apps/explorer/src/web/styles.css    plain CSS with utility-style variables
+apps/explorer/src/ui/sidebar.ts     Sidebar class: render(activePath) -> HTML string
+apps/explorer/src/ui/page.ts        Page class: render(item) -> full HTML document
+apps/explorer/src/ui/utils.ts       escapeHtml, Template (loads templates/*.html, fills {{x}} and {{{x}}})
+apps/explorer/src/ui/templates/     page.html, sidebar.html (one <template id> block per fragment)
+apps/explorer/src/ui/client.ts      collapse toggle, localStorage, Cmd/Ctrl+B
+apps/explorer/src/ui/server.ts      node:http server: one route per nav item, else 404
+apps/explorer/src/ui/styles.css     plain CSS with utility-style variables
 apps/explorer/tests/core/nav.test.ts
-apps/explorer/tests/web/sidebar.test.ts
+apps/explorer/tests/ui/sidebar.test.ts
 ```
+
+Markup stays out of the render classes: `Sidebar` and `Page` load HTML from `templates/` and fill in values. `{{x}}` inserts escaped text and `{{{x}}}` inserts trusted HTML (icons, nested fragments), re-indented so the output stays readable. Group separators and the empty footer heading are CSS concerns (`.nav-group + .nav-group`, `.nav-section-label:empty`). `tsc` does not copy `.html` files into `dist/`, so run from source with `tsx` (as `make serve` does).
 
 ### Models
 
@@ -94,7 +98,7 @@ apps/explorer/tests/web/sidebar.test.ts
 - `README.md` is updated first: File Structure (adds `apps/`) and a "Knowledge Explorer" usage line.
 - `tsconfig.json` `include` adds `apps/**/*.ts`. `biome.json` `files.includes` adds `apps/**/*.ts`. `rootDir` stays `.`.
 - `yaml` and `lucide-static` are runtime dependencies, installed with `npm install`, never `make install`.
-- A `make serve` target wraps `make run FILE=apps/explorer/src/web/server.ts`.
+- A `make serve` target wraps `make run FILE=apps/explorer/src/ui/server.ts`.
 - `AGENTS.md` gets one rule: sidebar entries are defined only in `config/apps/explorer/nav.yaml`.
 
 ## Later phases

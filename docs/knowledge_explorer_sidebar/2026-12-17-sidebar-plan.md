@@ -48,35 +48,35 @@
 ## Task 2: Sidebar and page rendering
 
 **Files:**
-- Create: `apps/explorer/src/web/sidebar.ts`, `apps/explorer/src/web/page.ts`, `apps/explorer/tests/web/sidebar.test.ts`
+- Create: `apps/explorer/src/ui/utils.ts`, `apps/explorer/src/ui/sidebar.ts`, `apps/explorer/src/ui/page.ts`, `apps/explorer/src/ui/templates/page.html`, `apps/explorer/src/ui/templates/sidebar.html`, `apps/explorer/tests/ui/sidebar.test.ts`
 
 **Interfaces:**
 - Consumes: `Nav`, `NavConfig`, `iconSvg` from Task 1.
-- Produces: `renderSidebar(opts: { items: readonly NavItem[]; activePath: string; repository?: KnowledgeRepository }): string`; `renderPage(opts: { items; activePath; repository? ; item: NavItem }): string` (a full `<!DOCTYPE html>` document).
+- Produces: `class Sidebar { constructor(items: readonly NavItem[], repository?: KnowledgeRepository); render(activePath: string): string }`; `class Page { constructor(items: readonly NavItem[], repository?: KnowledgeRepository); render(item: NavItem): string }` (a full `<!DOCTYPE html>` document).
 
-- [ ] **Step 1: Write the failing tests** in `apps/explorer/tests/web/sidebar.test.ts`:
-  - `renderSidebar` with `activePath: "/explorer"` contains `<nav aria-label="Primary"` and exactly one `aria-current="page"`, on the Explorer link.
+- [x] **Step 1: Implement**, one file at a time. Markup lives in `templates/`, not in the code: `Template.load(file, id?)` in `utils.ts` fills `{{x}}` (escaped) and `{{{x}}}` (trusted HTML), re-indented; `escapeHtml` is the one shared escape helper. `Sidebar.render` fills the repository header (badge icon), one group per nav group with its section label, and the footer with Settings; the active link gets `aria-current="page"` and the others `aria-current="false"`. Separators between groups and hiding of empty section labels are left to the Task 3 CSS. `Page.render` wraps the sidebar and a `<main>` placeholder (title, description, empty state) and links `styles.css` and `client.js`.
+- [x] **Step 2: Write the tests** in `apps/explorer/tests/ui/sidebar.test.ts`:
+  - `new Sidebar(items).render("/explorer")` is a `<nav>` with `aria-label="Primary"` and has exactly one `aria-current="page"`, on the Explorer link.
   - Every nav link has an `aria-label` equal to its label, and a `title` equal to its label.
   - Every `href` is the item's `route`.
-  - With a local `repository`, the output contains the local badge marker `data-source="local"`; with a remote one, `data-source="remote"`.
-  - `renderPage` for Home returns a document containing `<main` and the sidebar, and the page title text.
-- [ ] **Step 2: Run and see them fail.**
-- [ ] **Step 3: Implement.** `renderSidebar` emits section labels (hidden when collapsed via a CSS class), a separator per group, the repository header with the badge icon, and the footer with Settings. It escapes all dynamic text with one shared `escapeHtml` helper. `renderPage` wraps the sidebar and a `<main>` placeholder (title, description, empty state) and links `styles.css` and `client.js`.
-- [ ] **Step 4: Run `make test` and `make lint`.** Expect all tests passing.
-- [ ] **Step 5: Commit.** Message: `Render sidebar and page shell`.
+  - With a local `repository`, the output contains `data-source="local"`; with a remote one, `data-source="remote"`; with none, no `data-source`. A repository name with markup is escaped.
+  - `new Page(items).render(home)` returns a document containing `<main` and the sidebar, and the page title text.
+- [x] **Step 3: Run the tests.** `npm test` runs the new file and all tests pass. To confirm the tests can fail, temporarily break one expectation (for example, drop `aria-current` from the active link) and check that `npm test` fails, then revert it.
+- [x] **Step 4: Run `make test` and `make lint`.** Expect all tests passing.
+- [x] **Step 5: Commit.** Message: `Render sidebar and page shell`.
 
 ## Task 3: Server, client, and styles
 
 **Files:**
-- Create: `apps/explorer/src/web/server.ts`, `apps/explorer/src/web/client.ts`, `apps/explorer/src/web/styles.css`, `apps/explorer/tests/web/server.test.ts`
+- Create: `apps/explorer/src/ui/server.ts`, `apps/explorer/src/ui/client.ts`, `apps/explorer/src/ui/styles.css`, `apps/explorer/tests/ui/server.test.ts`
 - Modify: `Makefile`, `README.md`, `AGENTS.md`
 
 **Interfaces:**
-- Consumes: `renderPage`, `Nav`, `NavConfig`.
+- Consumes: `Page`, `Nav`, `NavConfig`.
 - Produces: `createServer(port?: number): http.Server`; `make serve`.
 
-- [ ] **Step 1: README first.** Add `make serve` to Usage and `apps/explorer/src/web/` to File Structure. Add the sidebar rule to `AGENTS.md` (one line linking to the README section).
-- [ ] **Step 2: Write the failing test** `apps/explorer/tests/web/server.test.ts`. It starts `createServer(0)`, then:
+- [ ] **Step 1: README first.** Add `make serve` to Usage and `apps/explorer/src/ui/` to File Structure. Add the sidebar rule to `AGENTS.md` (one line linking to the README section).
+- [ ] **Step 2: Write the failing test** `apps/explorer/tests/ui/server.test.ts`. It starts `createServer(0)`, then:
   - `GET` on each nav item route returns 200 with `text/html` and the sidebar markup.
   - `GET /missing` returns 404.
   - `GET /explorer/a/b` returns 200 with Explorer active.
@@ -85,7 +85,7 @@
   - `server.ts`: `createServer` resolves each request with `nav.findActive`; non-matching requests get 404.
   - `client.ts`: reads and writes `localStorage` key `sidebar:collapsed`; toggles a `data-collapsed` attribute on `<body>`; binds `Cmd/Ctrl+B`. Built into a static `client.js` response served at `/client.js`.
   - `styles.css`: icon rail when collapsed, visible focus rings, an active-item indicator, and an off-canvas drawer below 768px.
-  - `Makefile`: `serve` runs `$(NPM) run dev -- apps/explorer/src/web/server.ts`. Add to `.PHONY` and `help`.
+  - `Makefile`: `serve` runs `$(NPM) run dev -- apps/explorer/src/ui/server.ts`. Add to `.PHONY` and `help`.
 - [ ] **Step 5: Run `make test`, `make lint`, `make ci`.** All green.
 - [ ] **Step 6: Manual check.** Run `make serve`, open each route in a browser, check the collapse toggle, `Cmd/Ctrl+B`, persistence after reload, and Tab order. Record the result in the PR.
 - [ ] **Step 7: Commit.** Message: `Serve sidebar pages and add collapse behavior`.
@@ -93,5 +93,5 @@
 ## Self-Review
 
 - **Spec coverage:** the 11 nav items and icons (Task 1); grouping, labels, `aria-current`, source badge (Task 2); one route per icon, collapse, `Cmd/Ctrl+B`, persistence, drawer (Task 3); README and AGENTS updates in the tasks that need them.
-- **Consistency:** names are `Nav`, `NavConfig`, `findActive`, `groups`, `iconSvg`, `renderSidebar`, `renderPage`, `createServer` in every task.
+- **Consistency:** names are `Nav`, `NavConfig`, `findActive`, `groups`, `iconSvg`, `Sidebar`, `Page`, `createServer` in every task.
 - **Deferred:** remote source types, page content, Next.js and the template split are later plans.
