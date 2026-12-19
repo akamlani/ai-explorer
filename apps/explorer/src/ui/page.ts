@@ -18,6 +18,8 @@ export class Page {
     private readonly sidebar: Sidebar;
 
     /**
+     * Create a page that shows nav entries and an optional repository.
+     *
      * @param items - Nav entries, usually `NavConfig.load(file).items`.
      * @param repository - Repository to show in the sidebar header; omit for none.
      */

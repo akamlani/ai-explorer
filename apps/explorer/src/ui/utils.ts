@@ -39,7 +39,7 @@ export class Template {
      *
      * @param file - File name without the `.html` extension.
      * @param id - The `<template id>` block to use; omit to use the whole file.
-     * @throws Error when `id` is not a block in the file.
+     * @throws Error when the file cannot be read, or when `id` is not a block in it.
      *
      * @example
      * Template.load("page")               // the whole page.html

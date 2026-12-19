@@ -88,11 +88,15 @@ export class NavConfig {
  * nav.findActive("/explorer/notes")?.label                 // "Explorer"
  */
 export class Nav {
-    /** @param items - Nav entries, usually `NavConfig.load(file).items`. */
+    /**
+     * Create the model from nav entries.
+     *
+     * @param items - Nav entries, usually `NavConfig.load(file).items`.
+     */
     constructor(readonly items: readonly NavItem[]) {}
 
     /**
-     * Items by group, keeping the order of `items` within and across groups.
+     * Group the items by their `group`, keeping the order of `items` within and across groups.
      *
      * @example
      * [...nav.groups().keys()]   // ["explore", "organize", "analyze", "footer"]

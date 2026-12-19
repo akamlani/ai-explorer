@@ -1,7 +1,7 @@
 import * as lucide from "lucide-static";
 
 /**
- * SVG markup for a Lucide icon.
+ * Return the SVG markup for a Lucide icon.
  *
  * @param name - Lucide icon name in PascalCase, as used in `nav.yaml`.
  * @throws Error when no icon has that name.

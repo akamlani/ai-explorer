@@ -39,6 +39,8 @@ export class Sidebar {
     private readonly nav: Nav;
 
     /**
+     * Create a sidebar for nav entries and an optional repository.
+     *
      * @param items - Nav entries, usually `NavConfig.load(file).items`.
      * @param repository - Repository to show in the header; omit for none.
      */
