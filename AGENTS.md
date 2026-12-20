@@ -10,6 +10,7 @@ See [File Structure](README.md#file-structure) for the canonical layout, includi
 
 - Update the README first when adding, removing, or changing top-level project files, directories, or generated-output conventions.
 - Follow `.gitignore`. Never commit ignored paths or describe them as tracked content.
+- Define Knowledge Explorer sidebar entries only in `config/apps/explorer/nav.yaml` (see [File Structure](README.md#file-structure)). Never hardcode nav items in code or templates.
 - Never commit real secrets or a populated env file. Add new variable names to `.env.template` without values.
 
 ## Modular Rules
@@ -17,8 +18,10 @@ See [File Structure](README.md#file-structure) for the canonical layout, includi
 Additional repository conventions live in `.claude/rules/guidelines/` (see [File Structure](README.md#file-structure)). Read and follow the relevant rule files before working in their area:
 
 - For frontend work, read and follow `.claude/rules/guidelines/styles/style_frontend.md`.
+- For CSS, read and follow `.claude/rules/guidelines/styles/style_css.md`.
 - For TypeScript code, read and follow `.claude/rules/guidelines/styles/style_typescript.md`.
 - For comments and docstrings on TypeScript code, read and follow `.claude/rules/guidelines/styles/style_typescript_comments.md`.
+- For HTTP status codes, reason phrases, and error handling, read and follow `.claude/rules/guidelines/styles/style_services.md`.
 
 ## TypeScript Usage
 

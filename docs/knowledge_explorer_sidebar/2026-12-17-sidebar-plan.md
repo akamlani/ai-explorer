@@ -68,30 +68,55 @@
 ## Task 3: Server, client, and styles
 
 **Files:**
-- Create: `apps/explorer/src/ui/server.ts`, `apps/explorer/src/ui/client.ts`, `apps/explorer/src/ui/styles.css`, `apps/explorer/tests/ui/server.test.ts`
-- Modify: `Makefile`, `README.md`, `AGENTS.md`
+- Create: `apps/explorer/src/services/server.ts`, `apps/explorer/src/services/config.ts`, `apps/explorer/cli/main.ts`, `config/apps/explorer/server.yaml`, `apps/explorer/src/services/client.ts`, `apps/explorer/cli/client.ts`, `apps/explorer/src/ui/styles.css`, `apps/explorer/tests/services/server.test.ts`
+- Modify: `apps/explorer/src/ui/templates/sidebar.html`, `Makefile`, `README.md`, `AGENTS.md`
 
 **Interfaces:**
 - Consumes: `Page`, `Nav`, `NavConfig`.
-- Produces: `createServer(port?: number): http.Server`; `make serve`.
+- Produces: `class ExplorerServer { constructor(items: readonly NavItem[], repository?: KnowledgeRepository); handle(method: string, url: string): Reply; listen(config: { host; port }): http.Server }`; `class ServerConfig { static load(file); static parse(text); host; port; url }`; `make serve`.
 
-- [ ] **Step 1: README first.** Add `make serve` to Usage and `apps/explorer/src/ui/` to File Structure. Add the sidebar rule to `AGENTS.md` (one line linking to the README section).
-- [ ] **Step 2: Write the failing test** `apps/explorer/tests/ui/server.test.ts`. It starts `createServer(0)`, then:
+- [x] **Step 1: README first.** Add `make serve` to Usage and `apps/explorer/src/ui/` to File Structure. Add the sidebar rule to `AGENTS.md` (one line linking to the README section).
+- [x] **Step 2: Implement.**
+  - `services/server.ts`: `ExplorerServer.handle` resolves each request with `nav.findActive` (non-matching requests get 404, non-GET/HEAD get 405) and serves `/styles.css` and `/client.js` from `src/ui/`; `listen` wires it to `node:http`.
+  - `cli/main.ts`: the entry point for `make serve`. `main()` loads `nav.yaml` and `server.yaml` and listens; it runs only when the file is run directly (it compares `process.argv[1]` with its own path, since `import.meta.main` is undefined under `tsx`), so importing it starts nothing.
+  - `services/config.ts` and `config/apps/explorer/server.yaml`: `ServerConfig` loads and validates `host` (non-empty string) and `port` (integer 0–65535). No host or port is hardcoded in code; `make serve` reads `server.yaml`.
+  - `services/client.ts`: a `SidebarToggle` class (it takes `<body>` and a storage object, so tests can use fakes) that reads and writes `localStorage` key `sidebar:collapsed`; toggles a `data-collapsed` attribute on `<body>`; binds `Cmd/Ctrl+B`. It only defines the class, so tests can import it without a DOM.
+  - `cli/client.ts`: the browser entry. It imports `SidebarToggle`, creates it with `document.body` and `localStorage`, then calls `restore()` and `bind()`. The server serves it as `/client.js` and serves `services/client.ts` at its own `.ts` path, so the browser can resolve the import.
+  - `templates/sidebar.html`: add a toggle button with `data-sidebar-toggle`, an icon, and `aria-label="Toggle sidebar"` to the sidebar header. `SidebarToggle` keeps its `aria-expanded` in step with the state.
+  - `styles.css`: icon rail when collapsed, visible focus rings, an active-item indicator. Below 768px the icon rail keeps its column, so the toggle button stays reachable, and the expanded sidebar floats over the page. Plain CSS with custom properties on `:root`, following `style_css.md`; Tailwind CSS is deferred to Phase 3 (the Next.js app), so do not add it here.
+  - `Makefile`: `serve` runs `$(NPM) run dev -- apps/explorer/cli/main.ts`. Add to `.PHONY` and `help`.
+- [x] **Step 3: Write the tests** `apps/explorer/tests/services/server.test.ts`. It starts `new ExplorerServer(items).listen({ host: "127.0.0.1", port: 0 })`, then:
   - `GET` on each nav item route returns 200 with `text/html` and the sidebar markup.
   - `GET /missing` returns 404.
   - `GET /explorer/a/b` returns 200 with Explorer active.
-- [ ] **Step 3: Run and see it fail.**
-- [ ] **Step 4: Implement.**
-  - `server.ts`: `createServer` resolves each request with `nav.findActive`; non-matching requests get 404.
-  - `client.ts`: reads and writes `localStorage` key `sidebar:collapsed`; toggles a `data-collapsed` attribute on `<body>`; binds `Cmd/Ctrl+B`. Built into a static `client.js` response served at `/client.js`.
-  - `styles.css`: icon rail when collapsed, visible focus rings, an active-item indicator, and an off-canvas drawer below 768px.
-  - `Makefile`: `serve` runs `$(NPM) run dev -- apps/explorer/src/ui/server.ts`. Add to `.PHONY` and `help`.
-- [ ] **Step 5: Run `make test`, `make lint`, `make ci`.** All green.
-- [ ] **Step 6: Manual check.** Run `make serve`, open each route in a browser, check the collapse toggle, `Cmd/Ctrl+B`, persistence after reload, and Tab order. Record the result in the PR.
-- [ ] **Step 7: Commit.** Message: `Serve sidebar pages and add collapse behavior`.
+- [x] **Step 4: Run the tests.** `npm test` runs the new file and all tests pass. To confirm the tests can fail, temporarily break one expectation (for example, return 200 for an unknown route) and check that `npm test` fails, then revert it.
+- [x] **Step 5: Run `make test`, `make lint`, `make ci`.** All green.
+- [x] **Step 6: Manual check.** Run `make serve`, open each route in a browser, check the collapse toggle, `Cmd/Ctrl+B`, persistence after reload, and Tab order. Record the result in the PR.
+- [x] **Step 7: Commit.** Message: `Serve sidebar pages and add collapse behavior`.
+
+## Task 4: Responsive layouts and devices
+
+Task 3 ships one breakpoint (768px). This task tunes the layout across screen sizes, input types, and devices.
+
+**Files:**
+- Modify: `apps/explorer/src/ui/styles.css`, `apps/explorer/src/ui/templates/page.html`, `apps/explorer/src/services/client.ts`, `README.md` (if a new convention appears)
+- Test: `apps/explorer/tests/ui/sidebar.test.ts`, `apps/explorer/tests/services/client.test.ts`
+
+**Interfaces:**
+- Consumes: `SidebarToggle`, the `data-collapsed` attribute, and the CSS custom properties from Task 3.
+- Produces: named breakpoints as custom properties or comments in `styles.css`, used by every media query.
+
+- [ ] **Step 1: Decide the layout per size.** Write a short table in the design doc for each size: phone (under 768px), tablet (768–1023px), laptop (1024–1439px), and wide (1440px and up). For each, give the default sidebar state (rail, expanded, or overlay), whether the expanded sidebar pushes the page or floats over it, and the content width.
+- [ ] **Step 2: Default state by size.** With no saved choice, `SidebarToggle.restore()` starts collapsed on phones and expanded on wider screens (via `matchMedia`). A saved choice still wins.
+- [ ] **Step 3: Touch and pointer.** Touch targets at least 44px on coarse pointers (`@media (pointer: coarse)`). On a phone, tapping outside the expanded sidebar or pressing `Escape` closes it. Tooltips (`title`) are not the only label on touch devices.
+- [ ] **Step 4: Device details.** Safe-area insets for notched phones (`env(safe-area-inset-*)`), `100dvh` instead of `100vh` for mobile browser bars, landscape phones, and a readable maximum line length for `<main>` on wide screens.
+- [ ] **Step 5: Avoid the flash.** Apply the saved state before first paint (a small inline script in `page.html`, or a server-rendered attribute), so a collapsed sidebar does not flash expanded on load.
+- [ ] **Step 6: Write the tests.** `SidebarToggle` with a fake `matchMedia` picks the right default per size, and a saved choice overrides it. `Escape` closes the overlay.
+- [ ] **Step 7: Manual check** in Chrome device emulation at each size in Step 1, plus one real phone if available: rail, overlay, toggle, `Cmd/Ctrl+B`, focus order, and no horizontal scrolling. Record the result in the PR.
+- [ ] **Step 8: Run `make ci`** and **commit.** Message: `Tune sidebar layout for screen sizes and devices`.
 
 ## Self-Review
 
-- **Spec coverage:** the 11 nav items and icons (Task 1); grouping, labels, `aria-current`, source badge (Task 2); one route per icon, collapse, `Cmd/Ctrl+B`, persistence, drawer (Task 3); README and AGENTS updates in the tasks that need them.
-- **Consistency:** names are `Nav`, `NavConfig`, `findActive`, `groups`, `iconSvg`, `Sidebar`, `Page`, `createServer` in every task.
+- **Spec coverage:** the 11 nav items and icons (Task 1); grouping, labels, `aria-current`, source badge (Task 2); one route per icon, collapse, `Cmd/Ctrl+B`, persistence, narrow-screen rail (Task 3); layouts per screen size, touch, and devices (Task 4); README and AGENTS updates in the tasks that need them.
+- **Consistency:** names are `Nav`, `NavConfig`, `findActive`, `groups`, `iconSvg`, `Sidebar`, `Page`, `ExplorerServer` in every task.
 - **Deferred:** remote source types, page content, Next.js and the template split are later plans.

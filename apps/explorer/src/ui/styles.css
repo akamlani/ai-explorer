@@ -1,0 +1,186 @@
+/* Knowledge Explorer: sidebar and page shell. Plain CSS, no framework. */
+
+:root {
+  color-scheme: light dark;
+
+  --bg:            light-dark(#ffffff, #0f1115);
+  --surface:       light-dark(#f6f7f9, #171a20);
+  --border:        light-dark(#e2e5ea, #272b33);
+  --text:          light-dark(#1b1f27, #e8eaee);
+  --muted:         light-dark(#5d6573, #9aa2b1);
+  --accent:        light-dark(#2563eb, #6ea0ff);
+  --hover:         light-dark(#e9ecf1, #222731);
+
+  --sidebar-width: 16rem;
+  --rail-width:    3.5rem;
+  --icon-size:     1.25rem;
+  --radius:        0.5rem;
+  --speed:         150ms;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  display: grid;
+  grid-template-columns: var(--sidebar-width) 1fr;
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--text);
+  font: 16px/1.5 system-ui, sans-serif;
+  transition: grid-template-columns var(--speed) ease;
+}
+
+body[data-collapsed] {
+  grid-template-columns: var(--rail-width) 1fr;
+}
+
+/* Pinned to the second column, so it stays put when the sidebar floats on narrow screens */
+main {
+  grid-column: 2;
+  padding: 2rem;
+}
+
+.empty-state {
+  color: var(--muted);
+}
+
+/* Sidebar */
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  height: 100vh;
+  position: sticky;
+  top: 0;
+  padding: 0.75rem 0.5rem;
+  overflow-x: hidden;
+  overflow-y: auto;
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+}
+
+.sidebar ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.nav-group + .nav-group {
+  margin-top: 0.5rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--border);
+}
+
+.nav-group[data-group="footer"] {
+  margin-top: auto;
+}
+
+.nav-section-label {
+  margin: 0;
+  padding: 0.25rem 0.75rem;
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.nav-section-label:empty {
+  display: none;
+}
+
+.nav-link,
+.nav-repository,
+.nav-toggle {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: var(--radius);
+  color: inherit;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.nav-repository {
+  margin-bottom: 0.5rem;
+  border: 1px solid var(--border);
+  font-weight: 600;
+}
+
+/* A button, so reset the browser look to match the links */
+.nav-toggle {
+  width: 100%;
+  border: 0;
+  background: none;
+  font: inherit;
+  cursor: pointer;
+}
+
+.nav-link:hover,
+.nav-toggle:hover {
+  background: var(--hover);
+}
+
+.nav-link[aria-current="page"] {
+  background: var(--hover);
+  box-shadow: inset 3px 0 0 var(--accent);
+  font-weight: 600;
+}
+
+.nav-link:focus-visible,
+[data-sidebar-toggle]:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.nav-icon {
+  display: inline-flex;
+  flex: none;
+}
+
+.nav-icon svg {
+  width: var(--icon-size);
+  height: var(--icon-size);
+}
+
+/* Collapsed: an icon rail. Links keep their aria-label and title as the tooltip. */
+body[data-collapsed] .nav-label,
+body[data-collapsed] .nav-section-label {
+  display: none;
+}
+
+body[data-collapsed] .nav-link,
+body[data-collapsed] .nav-repository,
+body[data-collapsed] .nav-toggle {
+  justify-content: center;
+  padding-inline: 0;
+}
+
+/* Narrow screens: the icon rail always keeps its column; expanded, the full sidebar floats over the page. */
+@media (max-width: 767px) {
+  body,
+  body[data-collapsed] {
+    grid-template-columns: var(--rail-width) 1fr;
+  }
+
+  body:not([data-collapsed]) .sidebar {
+    position: fixed;
+    z-index: 10;
+    inset-block: 0;
+    left: 0;
+    width: var(--sidebar-width);
+    box-shadow: 0 0 1.5rem rgb(0 0 0 / 0.25);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body {
+    transition: none;
+  }
+}

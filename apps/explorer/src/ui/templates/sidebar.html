@@ -1,5 +1,8 @@
 <template id="sidebar">
   <nav class="sidebar" aria-label="Primary">
+    <button class="nav-toggle" type="button" data-sidebar-toggle aria-expanded="true" aria-label="Toggle sidebar" title="Toggle sidebar (Cmd/Ctrl+B)">
+      <span class="nav-icon" aria-hidden="true">{{{toggleIcon}}}</span>
+    </button>
     {{{repository}}}
     {{{groups}}}
   </nav>

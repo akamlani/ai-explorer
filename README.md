@@ -29,7 +29,7 @@ make test                               # npm test: node --test (via tsx) on app
 make ci-install                         # npm ci: clean install from package-lock.json (never edits package.json)
 make ci                                 # ci-install, typecheck, lint, test, build: the same checks CI runs
 make clean                              # remove dist, outputs/, *.out, .DS_Store (excludes .git)
-make serve                              # Knowledge Explorer: serve apps/explorer (one page per sidebar icon) via tsx
+make serve                              # Knowledge Explorer: serve apps/explorer via tsx at the host and port in config/apps/explorer/server.yaml
 ```
 
 Relative imports use explicit `.ts` extensions, for example `import { add } from "./math.ts";`. `rewriteRelativeImportExtensions` emits matching `.js` imports in `dist/`.
@@ -66,17 +66,26 @@ Makefile                               # setup, build, run, dotfile linking, cle
 tsconfig.json                          # compiler config; rootDir "." and output under dist/
 package.json                           # ESM mode, dev dependencies, npm scripts
 package-lock.json                      # locked dependency versions
-apps/explorer/                         # Knowledge Explorer app: src/core (nav model, icons), src/ui (sidebar, pages, HTML templates, server), tests/
+apps/explorer/                         # Knowledge Explorer app (part of the root npm package)
+  src/core/                            # nav model (NavConfig, Nav), shared types, Lucide icons
+  src/ui/                              # Sidebar and Page renderers, Template helper, styles
+  src/ui/templates/                    # HTML templates: page.html, sidebar.html
+  src/services/                        # ExplorerServer (node:http server), ServerConfig, and the SidebarToggle class
+  cli/                                 # main.ts (the entry point behind make serve) and client.ts (the browser entry)
+  tests/                               # *.test.ts files run by make test
 biome.json                             # Biome lint/format config; follows .gitignore, covers apps/
 config/runtime/runtime.env             # project name and dotfiles settings read by the Makefile
 config/apps/explorer/nav.yaml          # Knowledge Explorer sidebar entries (loaded by NavConfig)
+config/apps/explorer/server.yaml       # Knowledge Explorer web server host and port (loaded by ServerConfig)
 .env.template                          # local environment variables; copy to an untracked file, never commit secrets
 docs/                                  # project documentation (.gitkeep while empty)
 .agents/                               # reserved for agent configuration (currently empty)
 .claude/rules/guidelines/              # modular conventions referenced by AGENTS.md
   styles/style_frontend.md             # frontend stack: Shadcn, NextJS, Tailwind CSS
+  styles/style_css.md                  # CSS style: comments, custom properties, selector and rule order
   styles/style_typescript.md           # TypeScript style: vertically aligned attributes
   styles/style_typescript_comments.md  # TypeScript comment style: TSDoc summaries, tags, and usage examples
+  styles/style_services.md             # services: HTTP status codes, reason phrases, and error handling
 .nvmrc                                 # Node version used by CI (26)
 .github/workflows/ci.yml               # CI: runs make ci on every push and pull request
 .github/workflows/claude.yml           # Claude responds to @claude in issues, PRs, comments, reviews

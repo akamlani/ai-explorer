@@ -20,7 +20,7 @@ endif
 
 
 #################### Makefile Context
-.PHONY: help install info build run typecheck watch clean test lint format ci-install ci
+.PHONY: help install info build run serve typecheck watch clean test lint format ci-install ci
 
 NPM := npm
 NPX := npx --no-install
@@ -32,6 +32,7 @@ help:
 	@printf "  %-31s %s\n" "make info" "Show Node, npm, and local TypeScript versions"
 	@printf "  %-31s %s\n" "make build" "Compile TypeScript using npm run build"
 	@printf "  %-31s %s\n" "make run FILE=path/to/file.ts" "Execute any TypeScript file directly using npm run dev"
+	@printf "  %-31s %s\n" "make serve" "Serve the Knowledge Explorer at the host and port in config/apps/explorer/server.yaml"
 	@printf "  %-31s %s\n" "make typecheck" "Type-check TypeScript without emitting files"
 	@printf "  %-31s %s\n" "make watch" "Run TypeScript in watch mode"
 	@printf "  %-31s %s\n" "make test" "Run tests with the Node test runner via tsx"
@@ -120,6 +121,9 @@ ifndef FILE
 endif
 	# FILE is intentionally user-provided so this template does not hardcode an entrypoint.
 	$(NPM) run dev -- $(FILE)
+
+serve:
+	$(NPM) run dev -- apps/explorer/cli/main.ts
 
 typecheck:
 	$(NPM) run typecheck
