@@ -9,7 +9,7 @@ import { parse } from "yaml";
  *
  * @example
  * const config = ServerConfig.load("config/apps/explorer/server.yaml");
- * config.url   // "http://localhost:3000"
+ * config.url()   // "http://localhost:3000"
  */
 export class ServerConfig {
     private constructor(
@@ -38,7 +38,7 @@ export class ServerConfig {
      *   or `port` is not an integer from 0 to 65535.
      *
      * @example
-     * ServerConfig.parse("server: { host: 0.0.0.0, port: 8080 }").url   // "http://0.0.0.0:8080"
+     * ServerConfig.parse("server: { host: 0.0.0.0, port: 8080 }").url()   // "http://0.0.0.0:8080"
      * ServerConfig.parse("server: { host: localhost, port: web }")
      * // Error: server config: "port" must be an integer from 0 to 65535
      */
@@ -63,12 +63,18 @@ export class ServerConfig {
     }
 
     /**
-     * The base URL for this host and port.
+     * Build the base URL for this host. An IPv6 host is put in brackets.
+     *
+     * @param port - The port to link to. Pass the one the server was given
+     *   when the config says `0` (any free port).
      *
      * @example
-     * ServerConfig.parse("server: { host: localhost, port: 3000 }").url   // "http://localhost:3000"
+     * ServerConfig.parse("server: { host: localhost, port: 3000 }").url()   // "http://localhost:3000"
+     * ServerConfig.parse("server: { host: localhost, port: 0 }").url(51234) // "http://localhost:51234"
+     * ServerConfig.parse('server: { host: "::1", port: 3000 }').url()       // "http://[::1]:3000"
      */
-    get url(): string {
-        return `http://${this.host}:${this.port}`;
+    url(port: number = this.port): string {
+        const host = this.host.includes(":") ? `[${this.host}]` : this.host;
+        return `http://${host}:${port}`;
     }
 }

@@ -40,7 +40,33 @@ export class SidebarToggle {
         this.store = store;
     }
 
-    /** Whether the sidebar is collapsed right now. */
+    /**
+     * Return the store `read` gives, or an in-memory one when reading throws.
+     *
+     * Some browsers throw on the `localStorage` property itself when storage is
+     * blocked. The fallback keeps the toggle working without saving the choice.
+     *
+     * @example
+     * SidebarToggle.storage(() => localStorage)   // localStorage, or a Map-backed store if blocked
+     */
+    static storage(read: () => Store): Store {
+        try {
+            return read();
+        } catch {
+            const data = new Map<string, string>();
+            return {
+                getItem: (key) => data.get(key) ?? null,
+                setItem: (key, value) => void data.set(key, value),
+            };
+        }
+    }
+
+    /**
+     * Whether the sidebar is collapsed right now.
+     *
+     * @example
+     * toggle.collapsed   // true when <body data-collapsed>
+     */
     get collapsed(): boolean {
         return this.body.hasAttribute(ATTRIBUTE);
     }
@@ -61,7 +87,13 @@ export class SidebarToggle {
         } catch {} // storage blocked (private mode): still works for this visit
     }
 
-    /** Flip between collapsed and expanded. */
+    /**
+     * Flip between collapsed and expanded.
+     *
+     * @example
+     * toggle.toggle();   // expanded → <body data-collapsed>, storage "true"
+     * toggle.toggle();   // back to expanded, storage "false"
+     */
     toggle(): void {
         this.set(!this.collapsed);
     }
@@ -83,6 +115,11 @@ export class SidebarToggle {
     /**
      * Wire up the toggle buttons and `Cmd/Ctrl+B`, which is ignored while
      * typing in a field, where it means bold.
+     *
+     * @example
+     * toggle.bind();
+     * // a click on <button data-sidebar-toggle> collapses the sidebar
+     * // Cmd+B in the search box does nothing; Cmd+B elsewhere toggles
      */
     bind(): void {
         const doc = this.body.ownerDocument;

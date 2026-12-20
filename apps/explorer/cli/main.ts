@@ -1,3 +1,4 @@
+import type { AddressInfo } from "node:net";
 import { fileURLToPath } from "node:url";
 import { NavConfig } from "../src/core/nav.ts";
 import { ServerConfig } from "../src/services/config.ts";
@@ -16,8 +17,11 @@ export function main(): void {
     const dir = new URL("../../../config/apps/explorer/", import.meta.url);
     const { items } = NavConfig.load(new URL("nav.yaml", dir));
     const config = ServerConfig.load(new URL("server.yaml", dir));
-    new ExplorerServer(items).listen(config).on("listening", () => {
-        console.log(`Knowledge Explorer: ${config.url}`);
+    const server = new ExplorerServer(items).listen(config);
+    server.on("listening", () => {
+        // Port 0 means any free port, so link to the one the server was given.
+        const { port } = server.address() as AddressInfo;
+        console.log(`Knowledge Explorer: ${config.url(port)}`);
     });
 }
 

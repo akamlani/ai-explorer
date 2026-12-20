@@ -16,6 +16,13 @@
   --icon-size:     1.25rem;
   --radius:        0.5rem;
   --speed:         150ms;
+
+  --space-xs:      0.25rem;
+  --space-sm:      0.5rem;
+  --space-md:      0.75rem;
+  --space-lg:      2rem;
+  --line:          1px solid var(--border);
+  --ring:          2px;
 }
 
 *,
@@ -42,7 +49,7 @@ body[data-collapsed] {
 /* Pinned to the second column, so it stays put when the sidebar floats on narrow screens */
 main {
   grid-column: 2;
-  padding: 2rem;
+  padding: var(--space-lg);
 }
 
 .empty-state {
@@ -53,27 +60,27 @@ main {
 .sidebar {
   display: flex;
   flex-direction: column;
-  gap: 0.25rem;
+  gap: var(--space-xs);
   height: 100vh;
   position: sticky;
   top: 0;
-  padding: 0.75rem 0.5rem;
+  padding: var(--space-md) var(--space-sm);
   overflow-x: hidden;
   overflow-y: auto;
   background: var(--surface);
-  border-right: 1px solid var(--border);
+  border-right: var(--line);
 }
 
-.sidebar ul {
+.nav-list {
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
 .nav-group + .nav-group {
-  margin-top: 0.5rem;
-  padding-top: 0.5rem;
-  border-top: 1px solid var(--border);
+  margin-top: var(--space-sm);
+  padding-top: var(--space-sm);
+  border-top: var(--line);
 }
 
 .nav-group[data-group="footer"] {
@@ -82,7 +89,7 @@ main {
 
 .nav-section-label {
   margin: 0;
-  padding: 0.25rem 0.75rem;
+  padding: var(--space-xs) var(--space-md);
   color: var(--muted);
   font-size: 0.75rem;
   font-weight: 600;
@@ -99,8 +106,8 @@ main {
 .nav-toggle {
   display: flex;
   align-items: center;
-  gap: 0.75rem;
-  padding: 0.5rem 0.75rem;
+  gap: var(--space-md);
+  padding: var(--space-sm) var(--space-md);
   border-radius: var(--radius);
   color: inherit;
   text-decoration: none;
@@ -108,8 +115,8 @@ main {
 }
 
 .nav-repository {
-  margin-bottom: 0.5rem;
-  border: 1px solid var(--border);
+  margin-bottom: var(--space-sm);
+  border: var(--line);
   font-weight: 600;
 }
 
@@ -135,8 +142,8 @@ main {
 
 .nav-link:focus-visible,
 [data-sidebar-toggle]:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
+  outline: var(--ring) solid var(--accent);
+  outline-offset: var(--ring);
 }
 
 .nav-icon {
@@ -144,7 +151,8 @@ main {
   flex: none;
 }
 
-.nav-icon svg {
+/* Lucide puts the "lucide" class on every icon it renders */
+.lucide {
   width: var(--icon-size);
   height: var(--icon-size);
 }

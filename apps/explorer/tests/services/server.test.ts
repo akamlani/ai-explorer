@@ -117,7 +117,21 @@ describe("ServerConfig", () => {
         );
         assert.equal(config.host, "localhost");
         assert.equal(config.port, 3000);
-        assert.equal(config.url, "http://localhost:3000");
+        assert.equal(config.url(), "http://localhost:3000");
+    });
+
+    it("builds the link from the port the server was given", () => {
+        const config = ServerConfig.parse(
+            "server: { host: localhost, port: 0 }",
+        );
+        assert.equal(config.url(51234), "http://localhost:51234");
+    });
+
+    it("brackets an IPv6 host in the link", () => {
+        const config = ServerConfig.parse(
+            'server: { host: "::1", port: 3000 }',
+        );
+        assert.equal(config.url(), "http://[::1]:3000");
     });
 
     it("rejects a port outside 0 to 65535 and names the field", () => {
@@ -158,8 +172,9 @@ describe("SidebarToggle", () => {
     /** A storage object backed by a plain map. */
     function fakeStore(initial: Record<string, string> = {}) {
         const data = new Map(Object.entries(initial));
+        // biome-ignore format: vertical alignment
         return {
-            data,
+            data:    data,
             getItem: (key: string) => data.get(key) ?? null,
             setItem: (key: string, value: string) => void data.set(key, value),
         };
@@ -206,5 +221,21 @@ describe("SidebarToggle", () => {
         toggle.restore();
         toggle.toggle();
         assert.equal(toggle.collapsed, true);
+    });
+
+    it("falls back to an in-memory store when reading localStorage throws", () => {
+        const store = SidebarToggle.storage(() => {
+            throw new Error("SecurityError");
+        });
+        store.setItem("sidebar:collapsed", "true");
+        assert.equal(store.getItem("sidebar:collapsed"), "true");
+    });
+
+    it("uses the real store when it can be read", () => {
+        const real = fakeStore();
+        assert.equal(
+            SidebarToggle.storage(() => real),
+            real,
+        );
     });
 });
