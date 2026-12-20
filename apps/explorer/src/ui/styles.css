@@ -1,0 +1,194 @@
+/* Knowledge Explorer: sidebar and page shell. Plain CSS, no framework. */
+
+:root {
+  color-scheme: light dark;
+
+  --bg:            light-dark(#ffffff, #0f1115);
+  --surface:       light-dark(#f6f7f9, #171a20);
+  --border:        light-dark(#e2e5ea, #272b33);
+  --text:          light-dark(#1b1f27, #e8eaee);
+  --muted:         light-dark(#5d6573, #9aa2b1);
+  --accent:        light-dark(#2563eb, #6ea0ff);
+  --hover:         light-dark(#e9ecf1, #222731);
+
+  --sidebar-width: 16rem;
+  --rail-width:    3.5rem;
+  --icon-size:     1.25rem;
+  --radius:        0.5rem;
+  --speed:         150ms;
+
+  --space-xs:      0.25rem;
+  --space-sm:      0.5rem;
+  --space-md:      0.75rem;
+  --space-lg:      2rem;
+  --line:          1px solid var(--border);
+  --ring:          2px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  display: grid;
+  grid-template-columns: var(--sidebar-width) 1fr;
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--text);
+  font: 16px/1.5 system-ui, sans-serif;
+  transition: grid-template-columns var(--speed) ease;
+}
+
+body[data-collapsed] {
+  grid-template-columns: var(--rail-width) 1fr;
+}
+
+/* Pinned to the second column, so it stays put when the sidebar floats on narrow screens */
+main {
+  grid-column: 2;
+  padding: var(--space-lg);
+}
+
+.empty-state {
+  color: var(--muted);
+}
+
+/* Sidebar */
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  height: 100vh;
+  position: sticky;
+  top: 0;
+  padding: var(--space-md) var(--space-sm);
+  overflow-x: hidden;
+  overflow-y: auto;
+  background: var(--surface);
+  border-right: var(--line);
+}
+
+.nav-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.nav-group + .nav-group {
+  margin-top: var(--space-sm);
+  padding-top: var(--space-sm);
+  border-top: var(--line);
+}
+
+.nav-group[data-group="footer"] {
+  margin-top: auto;
+}
+
+.nav-section-label {
+  margin: 0;
+  padding: var(--space-xs) var(--space-md);
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.nav-section-label:empty {
+  display: none;
+}
+
+.nav-link,
+.nav-repository,
+.nav-toggle {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  padding: var(--space-sm) var(--space-md);
+  border-radius: var(--radius);
+  color: inherit;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.nav-repository {
+  margin-bottom: var(--space-sm);
+  border: var(--line);
+  font-weight: 600;
+}
+
+/* A button, so reset the browser look to match the links */
+.nav-toggle {
+  width: 100%;
+  border: 0;
+  background: none;
+  font: inherit;
+  cursor: pointer;
+}
+
+.nav-link:hover,
+.nav-toggle:hover {
+  background: var(--hover);
+}
+
+.nav-link[aria-current="page"] {
+  background: var(--hover);
+  box-shadow: inset 3px 0 0 var(--accent);
+  font-weight: 600;
+}
+
+.nav-link:focus-visible,
+[data-sidebar-toggle]:focus-visible {
+  outline: var(--ring) solid var(--accent);
+  outline-offset: var(--ring);
+}
+
+.nav-icon {
+  display: inline-flex;
+  flex: none;
+}
+
+/* Lucide puts the "lucide" class on every icon it renders */
+.lucide {
+  width: var(--icon-size);
+  height: var(--icon-size);
+}
+
+/* Collapsed: an icon rail. Links keep their aria-label and title as the tooltip. */
+body[data-collapsed] .nav-label,
+body[data-collapsed] .nav-section-label {
+  display: none;
+}
+
+body[data-collapsed] .nav-link,
+body[data-collapsed] .nav-repository,
+body[data-collapsed] .nav-toggle {
+  justify-content: center;
+  padding-inline: 0;
+}
+
+/* Narrow screens: the icon rail always keeps its column; expanded, the full sidebar floats over the page. */
+@media (max-width: 767px) {
+  body,
+  body[data-collapsed] {
+    grid-template-columns: var(--rail-width) 1fr;
+  }
+
+  body:not([data-collapsed]) .sidebar {
+    position: fixed;
+    z-index: 10;
+    inset-block: 0;
+    left: 0;
+    width: var(--sidebar-width);
+    box-shadow: 0 0 1.5rem rgb(0 0 0 / 0.25);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body {
+    transition: none;
+  }
+}

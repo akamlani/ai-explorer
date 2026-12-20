@@ -1,0 +1,5 @@
+# Knowledge Explorer web server: where make serve listens.
+# Loaded by src/services/config.ts (ServerConfig). port: 0-65535; 0 picks a free port.
+server:
+  host: localhost
+  port: 3000

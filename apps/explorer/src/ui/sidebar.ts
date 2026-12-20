@@ -77,9 +77,11 @@ export class Sidebar {
                         .join("\n"),
                 }),
         );
+        // biome-ignore format: vertical alignment
         return sidebar.render({
+            toggleIcon: iconSvg("PanelLeft"),
             repository: this.repository ? this.header(this.repository) : "",
-            groups: sections.join("\n"),
+            groups:     sections.join("\n"),
         });
     }
 
