@@ -53,7 +53,7 @@ Icons come from Lucide, which is Shadcn's default set, so the Next.js phase reus
 - **Labels with icons.** Every icon has a text label. When collapsed, the label becomes a tooltip (`title`) and an `aria-label` (NN/g on icon-only navigation).
 - **Landmarks and state.** The sidebar is `<nav aria-label="Primary">`. The active link gets `aria-current="page"` and a visible indicator (WAI-ARIA navigation pattern).
 - **Keyboard.** Every item is a link reachable with Tab and shows a focus ring.
-- **Collapse.** The sidebar collapses to an icon rail. State persists in `localStorage`. `Cmd/Ctrl+B` toggles it (the Shadcn Sidebar shortcut, so Phase 3 behaves the same). On narrow screens the icon rail stays visible, so the toggle is always reachable, and the expanded sidebar floats over the page. Tuning per screen size, touch, and device is plan Task 4.
+- **Collapse.** The sidebar collapses to an icon rail. State persists in `localStorage`; if the browser blocks storage, the toggle falls back to an in-memory store and still works for that visit. `Cmd/Ctrl+B` toggles it (the Shadcn Sidebar shortcut, so Phase 3 behaves the same). On narrow screens the icon rail stays visible, so the toggle is always reachable, and the expanded sidebar floats over the page. Tuning per screen size, touch, and device is plan Task 4.
 - **One meaning per icon.** Each icon is used once. Section labels are hidden when collapsed and replaced by separators.
 
 ## Approach
@@ -79,11 +79,11 @@ apps/explorer/src/ui/page.ts          Page class: render(item) -> full HTML docu
 apps/explorer/src/ui/utils.ts         escapeHtml, Template (loads templates/*.html, fills {{x}} and {{{x}}})
 apps/explorer/src/ui/templates/       page.html, sidebar.html (one <template id> block per fragment)
 apps/explorer/src/services/server.ts  ExplorerServer: one route per nav item, /styles.css, /client.js, else 404
-apps/explorer/src/services/config.ts  ServerConfig: host and port from config/apps/explorer/server.yaml
-apps/explorer/src/services/client.ts  SidebarToggle: collapse toggle, localStorage, Cmd/Ctrl+B
-apps/explorer/cli/client.ts           browser entry (served as /client.js): creates SidebarToggle, restore(), bind()
-apps/explorer/cli/main.ts             entry point for make serve: loads the configs and listens (runs only when run directly)
-apps/explorer/src/ui/styles.css       plain CSS with custom properties on :root (Tailwind is deferred to Phase 3)
+apps/explorer/src/services/config.ts  ServerConfig: host and port from config/apps/explorer/server.yaml; url(port) builds the link (IPv6 bracketed)
+apps/explorer/src/services/client.ts  SidebarToggle: collapse toggle, localStorage (in-memory fallback), Cmd/Ctrl+B
+apps/explorer/cli/client.ts           browser entry (served as /client.js): creates SidebarToggle with SidebarToggle.storage(), restore(), bind()
+apps/explorer/cli/main.ts             entry point for make serve: loads the configs, listens, prints the real port's link (runs only when run directly)
+apps/explorer/src/ui/styles.css       plain CSS, shared values as custom properties on :root, styled by class (Tailwind is deferred to Phase 3)
 apps/explorer/tests/core/nav.test.ts
 apps/explorer/tests/ui/sidebar.test.ts
 ```
